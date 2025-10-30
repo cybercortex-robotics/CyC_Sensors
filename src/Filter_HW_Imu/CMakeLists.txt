@@ -34,6 +34,7 @@ target_link_libraries(${FILTER_NAME}
         enet
         CycCore
         CycToolkit
+        qtplot
         ${CyC_OPENCV_WORLD}
         Robot_RealSense)
 

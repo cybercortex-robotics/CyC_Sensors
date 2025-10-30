@@ -148,7 +148,7 @@ bool CImuFilter::enable()
         //}
 
         // Get the pose data filter
-        m_pPoseDataFilter = CFilterUtils::getStateFilter(this->getInputSources());
+        m_pPoseDataFilter = CCycFilterUtils::getStateFilter(this->getInputSources());
 
         if (!isReplayFilter())
         {
@@ -674,7 +674,7 @@ bool CImuFilter::getPose(CPose& _out_pose)
         CycState state;
         if (m_pPoseDataFilter->getData(state))
         {
-            bReturn = CFilterUtils::state2pose(state, m_pPoseDataFilter->getFilterType(), _out_pose);
+            bReturn = CCycFilterUtils::state2pose(state, m_pPoseDataFilter->getFilterType(), _out_pose);
         }
     }
 

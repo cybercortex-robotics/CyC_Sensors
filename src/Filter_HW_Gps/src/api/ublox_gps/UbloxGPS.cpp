@@ -65,7 +65,7 @@ bool UbloxGPS::begin(size_t port_index)
 
 bool UbloxGPS::begin(const std::string& port_name)
 {
-    m_impl->m_serial = std::make_unique<Stream>(port_name.c_str());
+    m_impl->m_serial = std::make_unique<Stream>(const_cast<char*>(port_name.c_str()));
     m_impl->m_serial->begin(38400);
 
     if (!m_impl->m_serial->isConnected())

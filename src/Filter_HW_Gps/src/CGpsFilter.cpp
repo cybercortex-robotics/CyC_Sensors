@@ -4,7 +4,7 @@
 #include "CGpsFilter.h"
 #include "rs232.h"
 #include <os/CCsvReader.h>
-#include "interfaces/ublox_gps/UbloxGPS.h"
+#include "api/ublox_gps/UbloxGPS.h"
 
 #define DYNALO_EXPORT_SYMBOLS
 #include <dynalo/symbol_helper.hpp>

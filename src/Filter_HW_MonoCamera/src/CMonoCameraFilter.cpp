@@ -81,7 +81,7 @@ bool CMonoCameraFilter::enable()
     if (!isNetworkFilter())
     {
         // Get the pose data filter
-        m_pPoseDataFilter = CFilterUtils::getStateFilter(this->getInputSources());
+        m_pPoseDataFilter = CCycFilterUtils::getStateFilter(this->getInputSources());
         
         // Read the voxels file
         if (!m_CustomParameters["voxels"].empty())
@@ -209,7 +209,7 @@ bool CMonoCameraFilter::process()
 {
     // Update camera pose
     CPose pose;
-    if (CFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
+    if (CCycFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
         this->m_pSensorModel->updatePose(pose * this->m_pSensorModel->extrinsics());
 
 #ifndef __ANDROID_API__
@@ -333,7 +333,7 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
 
     // Update sensor pose
     CPose pose;
-    if (CFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
+    if (CCycFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
         this->m_pSensorModel->updatePose(pose * this->m_pSensorModel->extrinsics());
 
     csv::reader::row row;

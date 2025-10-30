@@ -10,7 +10,7 @@
 #include <opencv2/videoio.hpp>
 #include <os/CCsvReader.h>
 #include "CCycFilterBase.h"
-#include <os/CFilterUtils.h>
+#include <CCycFilterUtils.h>
 #include "sensors/CLidarSensorModel.h"
 #include "happly.h"
 #include "api/Driver_RpLidar_A1_M8/CRpLidarApi.h"

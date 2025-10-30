@@ -79,7 +79,7 @@ bool CLidarFilter::enable()
 	if (!isNetworkFilter() && !isReplayFilter())
 	{
 		// Get the pose data filter
-		m_pPoseDataFilter = CFilterUtils::getStateFilter(this->getInputSources());
+		m_pPoseDataFilter = CCycFilterUtils::getStateFilter(this->getInputSources());
 
 		if (m_InterfaceType == Lidar_SIM_INTERFACE)
 		{
@@ -314,7 +314,7 @@ bool CLidarFilter::getLidarPose(CPose& _out_pose)
 		CycState state;
 		if (m_pPoseDataFilter->getData(state))
 		{
-			bReturn = CFilterUtils::state2pose(state, m_pPoseDataFilter->getFilterType(), _out_pose);
+			bReturn = CCycFilterUtils::state2pose(state, m_pPoseDataFilter->getFilterType(), _out_pose);
 		}
 	}
 

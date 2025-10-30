@@ -28,7 +28,7 @@
 #include <os/CCsvReader.h>
 #include "CCycFilterBase.h"
 #include "CImuUtils.h"
-#include "os/CFilterUtils.h"
+#include "CCycFilterUtils.h"
 #include "sensors/CImuSensorModel.h"
 #include "control/CStateSpaceModelVehicle.h"
 #include "api/MPU9250/CImuMPU9250_API.h"

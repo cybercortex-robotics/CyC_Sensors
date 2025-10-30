@@ -4,7 +4,7 @@
 #include "CRgbdCameraFilter.h"
 #include <sensors/CPinholeCameraSensorModel.h>
 #include <vision/CDepthImageProcessing.h>
-#include <os/CFilterUtils.h>
+#include <CCycFilterUtils.h>
 #include <os/CCsvReader.h>
 
 #define DYNALO_EXPORT_SYMBOLS
@@ -63,7 +63,7 @@ bool CRgbdCameraFilter::enable()
 {
     // Get the pose data filter
     if (!isNetworkFilter())
-        m_pPoseDataFilter = CFilterUtils::getStateFilter(this->getInputSources());
+        m_pPoseDataFilter = CCycFilterUtils::getStateFilter(this->getInputSources());
 
     if (!isReplayFilter() && !isNetworkFilter())
     {
@@ -162,7 +162,7 @@ bool CRgbdCameraFilter::process()
 
     // Update camera pose
     CPose pose;
-    if (CFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
+    if (CCycFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
         this->m_pSensorModel->updatePose(pose * this->m_pSensorModel->extrinsics());
 
     if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_SIM)
@@ -227,7 +227,7 @@ void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     
     // Update sensor pose
     CPose pose;
-    if (CFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
+    if (CCycFilterUtils::getPose(m_pPoseDataFilter, m_lastReadTsPose, pose))
         sensor_model->updatePose(pose * sensor_model->extrinsics());
 
     csv::reader::row row;
