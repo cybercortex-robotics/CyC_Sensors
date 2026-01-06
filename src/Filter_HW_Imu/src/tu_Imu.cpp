@@ -230,17 +230,16 @@ int main(int argc, char** argv)
 
             //update(dt, imu_curr);
             
-            if (counter % 10 == 0 && imu_cache.size() > 1)
+            /*if (counter % 10 == 0 && imu_cache.size() > 1)
             {
                 Bias bias;
                 std::cout << "vinsmono:\t" << integrate_vinsmono(imu_cache, bias) << std::endl;
                 std::cout << "orbslam:\t" << integrate_orbslam3(imu_cache, bias) << std::endl;
 
-                //std::cout << imu_curr << std::endl;
                 std::cout << "+++" << std::endl;
 
                 imu_cache.clear();
-            }
+            }*/
 
             ++counter;
             if (counter > 100000)
