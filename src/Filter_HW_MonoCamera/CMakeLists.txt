@@ -38,17 +38,14 @@ endif(RASPBERRY_PI)
 target_link_libraries(${FILTER_NAME}
     PUBLIC
         enet
-        config++
-        fmt
         CycCore
         CycToolkit
         ${CyC_OPENCV_WORLD})
 
 if (WIN32)
-    target_link_libraries(${FILTER_NAME}
-        PUBLIC
-            ws2_32
-            winmm)
+    target_link_libraries(${FILTER_NAME} PUBLIC libconfig++ ws2_32 winmm)
+else ()
+    target_link_libraries(${FILTER_NAME} PUBLIC config++ fmt)
 endif()
 
 if (Build_Robot_ARParotDrone)
