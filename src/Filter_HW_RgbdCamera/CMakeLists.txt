@@ -1,4 +1,4 @@
-# Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+# Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 
 set(FILTER_NAME Filter_HW_RgbdCamera)
