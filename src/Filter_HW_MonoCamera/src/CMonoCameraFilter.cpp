@@ -339,12 +339,13 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     csv::reader::row row;
     row.parse_line(_datastream_entry, ',');
 
-    enum { TS_STOP, SAMPLING_TIME, IMAGE_PATH_LEFT, IMAGE_PATH_RIGHT, NUM };
+    enum { TS_STOP, SAMPLING_TIME, TS_IMAGE, IMAGE_PATH_LEFT, IMAGE_PATH_RIGHT, NUM };
     if (row.size() != NUM)
     {
         spdlog::error("CMonoCamera: Wrong number of columns. {} provided, but expected {}.", row.size(), NUM);
         return;
     }
+    CyC_TIME_UNIT ts_image = row.get<CyC_TIME_UNIT>(TS_IMAGE);
 
     const std::string img_path = _db_root_path + row.get<std::string>(IMAGE_PATH_LEFT);
     cv::Mat frame = cv::imread(img_path, cv::IMREAD_ANYCOLOR);
@@ -354,16 +355,13 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
         sensor_model->undistortImage(frame, frame);
 
     CycImages output;
-    output.emplace_back(frame);
+    output.emplace_back(frame, cv::Mat(), ts_image);
 
     const auto tTimestampStop  = row.get<CyC_TIME_UNIT>(TS_STOP);
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
 
     updateData(output, std::unordered_map<CycDatablockKey, CyC_TIME_UNIT>(), tTimestampStart, tTimestampStop, tSamplingTime);
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(40));
-    this->m_bIsProcessing = false;
 #endif
 }
 
