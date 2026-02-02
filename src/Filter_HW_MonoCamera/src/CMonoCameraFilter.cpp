@@ -355,7 +355,7 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
         sensor_model->undistortImage(frame, frame);
 
     CycImages output;
-    output.emplace_back(frame, cv::Mat(), ts_image);
+    output.emplace_back(frame, ts_image);
 
     const auto tTimestampStop  = row.get<CyC_TIME_UNIT>(TS_STOP);
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
