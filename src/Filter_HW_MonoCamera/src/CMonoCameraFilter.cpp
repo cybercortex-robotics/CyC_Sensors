@@ -342,7 +342,7 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     enum { TS_STOP, SAMPLING_TIME, TS_IMAGE, IMAGE_PATH_LEFT, IMAGE_PATH_RIGHT, NUM };
     if (row.size() != NUM)
     {
-        spdlog::error("CMonoCamera: Wrong number of columns. {} provided, but expected {}.", row.size(), NUM);
+        spdlog::error("CMonoCamera: Wrong number of columns. {} provided, but expected {}.", row.size(), static_cast<int>(NUM));
         return;
     }
     CyC_TIME_UNIT ts_image = row.get<CyC_TIME_UNIT>(TS_IMAGE);
