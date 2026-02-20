@@ -15,6 +15,8 @@
 #include "happly.h"
 #include "api/Driver_RpLidar_A1_M8/CRpLidarApi.h"
 #include <lslidar.hpp>
+#include "os/CSingletonRegistry.h"
+#include "CLivoxApi.h"
 
 class CHesaiLidarInterface;
 class CLidarSlamwareInterface;
@@ -26,13 +28,14 @@ enum LidarInterfaceType
 	Lidar_Hessai_INTERFACE = 2,
     Lidar_Slamware_INTERFACE = 3,
 	Lidar_LSLidar_INTERFACE = 4,
+	Lidar_Livox_INTERFACE = 5,
 };
 
 class CLidarFilter : public CCycFilterBase
 {
 public:
-	explicit CLidarFilter(CycDatablockKey key);
-	explicit CLidarFilter(const ConfigFilterParameters params);
+	explicit CLidarFilter(CycDatablockKey _key);
+	explicit CLidarFilter(const ConfigFilterParameters _params);
 	~CLidarFilter() override;
 
 	bool enable() override;
@@ -50,6 +53,7 @@ private:
 
     CHesaiLidarInterface* m_HesaiLidarInterface = nullptr;
     CLidarSlamwareInterface* m_SlamwareLidarInterface = nullptr;
+	std::shared_ptr<CLivoxApi> m_pLivox;
 
 	// Pose input data filter
 	CCycFilterBase*	m_pPoseDataFilter = nullptr;

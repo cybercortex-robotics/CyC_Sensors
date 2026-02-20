@@ -34,19 +34,21 @@ static int StringToEnumType(const std::string& str_ctrl_name)
 		return Lidar_Slamware_INTERFACE;
 	else if (str_ctrl_name == "lslidar")
 		return Lidar_LSLidar_INTERFACE;
+	else if (str_ctrl_name == "livox")
+		return Lidar_Livox_INTERFACE;
 
 	return Lidar_SIM_INTERFACE;
 }
 
-CLidarFilter::CLidarFilter(CycDatablockKey key) :
-	CCycFilterBase(key)
+CLidarFilter::CLidarFilter(CycDatablockKey _key) :
+	CCycFilterBase(_key)
 {
 	setFilterType("CyC_LIDAR_FILTER_TYPE");
 	m_OutputDataType = CyC_VOXELS;
 }
 
-CLidarFilter::CLidarFilter(const ConfigFilterParameters params) :
-	CCycFilterBase(params)
+CLidarFilter::CLidarFilter(const ConfigFilterParameters _params) :
+	CCycFilterBase(_params)
 {
 	setFilterType("CyC_LIDAR_FILTER_TYPE");
 	m_OutputDataType = CyC_VOXELS;
@@ -61,10 +63,18 @@ CLidarFilter::CLidarFilter(const ConfigFilterParameters params) :
 		m_InterfaceType = Lidar_SIM_INTERFACE;
 	}
 
+	// Check if a realsense robot is already registered
+    if (_params.pSingletonRegistry != nullptr)
+    {
+        if (_params.pSingletonRegistry->get<CLivoxApi>() == nullptr)
+            _params.pSingletonRegistry->registerInstance<CLivoxApi>();
+        m_pLivox = _params.pSingletonRegistry->get<CLivoxApi>();
+    }
+
 	// Load the sensor model
 	if (!m_CustomParameters.at("CalibrationFile").empty())
 	{
-		this->m_pSensorModel = new CLidarSensorModel(fs::path(params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
+		this->m_pSensorModel = new CLidarSensorModel(fs::path(_params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
 	}
 }
 
@@ -85,6 +95,10 @@ bool CLidarFilter::enable()
 		{
 
 		}
+		else if (m_InterfaceType == Lidar_Livox_INTERFACE)
+        {
+            m_bIsEnabled = m_pLivox->start(static_cast<CLidarSensorModel*>(this->m_pSensorModel)->config_file());
+        }
 		else if (m_InterfaceType == Lidar_Hessai_INTERFACE)
         {
 #ifdef GENIUS_BOARD
@@ -240,6 +254,12 @@ bool CLidarFilter::process()
 				std::next(m_LidarVoxels.begin(), m_LidarVoxels.size() - lidar_sensor_model->num_points()));
 		}
 
+		bReturn = !m_LidarVoxels.empty();
+	}
+	else if (m_InterfaceType == Lidar_Livox_INTERFACE)
+	{
+		CyC_TIME_UNIT ts;
+		m_pLivox->get_voxels(ts, m_LidarVoxels);
 		bReturn = !m_LidarVoxels.empty();
 	}
 

@@ -33,7 +33,6 @@ target_include_directories(${FILTER_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar/include
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar/include/PandarGeneralRaw/include
-        ${CMAKE_SOURCE_DIR}/src/cyc_robots/Livox/src
         ${Boost_INCLUDE_DIRS}
         ${PCL_INCLUDE_DIRS})
 
@@ -93,7 +92,6 @@ set_target_properties(${FILTER_NAME} PROPERTIES
 
 # Test unit
 add_executable(tu_Lidar src/tu_Lidar.cpp)
-target_include_directories(tu_Lidar PUBLIC ${CMAKE_SOURCE_DIR}/src/cyc_robots/Livox/src)
 target_link_directories(tu_Lidar PUBLIC ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 target_link_libraries(tu_Lidar PUBLIC CycToolkit ${CyC_OPENCV_WORLD})
 if(DEFINED CACHE{Robot_Livox_PATH})
