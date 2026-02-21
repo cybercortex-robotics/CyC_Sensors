@@ -66,10 +66,12 @@ CLidarFilter::CLidarFilter(const ConfigFilterParameters _params) :
 	// Check if a realsense robot is already registered
     if (_params.pSingletonRegistry != nullptr)
     {
+#ifdef Build_Robot_Livox
         if (_params.pSingletonRegistry->get<CLivoxApi>() == nullptr)
             _params.pSingletonRegistry->registerInstance<CLivoxApi>();
         m_pLivox = _params.pSingletonRegistry->get<CLivoxApi>();
-    }
+#endif
+	}
 
 	// Load the sensor model
 	if (!m_CustomParameters.at("CalibrationFile").empty())
@@ -97,7 +99,12 @@ bool CLidarFilter::enable()
 		}
 		else if (m_InterfaceType == Lidar_Livox_INTERFACE)
         {
+#ifdef Build_Robot_Livox
             m_bIsEnabled = m_pLivox->start(static_cast<CLidarSensorModel*>(this->m_pSensorModel)->config_file());
+#else
+			log_error("enable(): Robot_Livox is not built.");
+			return false;
+#endif
         }
 		else if (m_InterfaceType == Lidar_Hessai_INTERFACE)
         {
@@ -258,9 +265,11 @@ bool CLidarFilter::process()
 	}
 	else if (m_InterfaceType == Lidar_Livox_INTERFACE)
 	{
+#ifdef Build_Robot_Livox
 		CyC_TIME_UNIT ts;
 		m_pLivox->get_voxels(ts, m_LidarVoxels);
 		bReturn = !m_LidarVoxels.empty();
+#endif
 	}
 
 	if (bReturn)

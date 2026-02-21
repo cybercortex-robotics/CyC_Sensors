@@ -16,7 +16,9 @@
 #include "api/Driver_RpLidar_A1_M8/CRpLidarApi.h"
 #include <lslidar.hpp>
 #include "os/CSingletonRegistry.h"
+#ifdef Build_Robot_Livox
 #include "CLivoxApi.h"
+#endif
 
 class CHesaiLidarInterface;
 class CLidarSlamwareInterface;
@@ -53,7 +55,9 @@ private:
 
     CHesaiLidarInterface* m_HesaiLidarInterface = nullptr;
     CLidarSlamwareInterface* m_SlamwareLidarInterface = nullptr;
+#ifdef Build_Robot_Livox
 	std::shared_ptr<CLivoxApi> m_pLivox;
+#endif
 
 	// Pose input data filter
 	CCycFilterBase*	m_pPoseDataFilter = nullptr;

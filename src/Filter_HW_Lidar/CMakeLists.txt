@@ -47,7 +47,7 @@ target_link_libraries(${FILTER_NAME}
 
 if(DEFINED CACHE{Robot_Livox_PATH})
     target_link_directories(${FILTER_NAME} PUBLIC ${Robot_Livox_PATH})
-    target_link_libraries(${FILTER_NAME} PUBLIC Robot_Livox)
+    target_link_libraries(${FILTER_NAME} PUBLIC)
 endif()
 
 if (WIN32)
@@ -64,6 +64,11 @@ if (NOT WIN32)
     #        ${PCL_IO_LIBRARIES}
     #        PandarGeneralSDK
     #        pcap)
+endif ()
+
+if (Build_Robot_Livox)
+    target_link_libraries(${FILTER_NAME} PUBLIC Robot_Livox)
+    target_compile_definitions(${FILTER_NAME} PUBLIC -DBuild_Robot_Livox)
 endif ()
 
 # Build the filter into the filters folder
