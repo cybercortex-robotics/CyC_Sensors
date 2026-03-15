@@ -7,20 +7,20 @@ if(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
         src/CMonoCameraFilter.cpp
-        src/interfaces/raspi/CMonoCameraRaspiInterface.cpp
-        src/interfaces/raspi/CMonoCameraRaspiInterface.h
-        src/interfaces/raspi/raspicam.h
-        src/interfaces/raspi/raspicam_cv.h
-        src/interfaces/raspi/raspicamtypes.h)
+        src/api/raspi/CMonoCameraRaspiInterface.cpp
+        src/api/raspi/CMonoCameraRaspiInterface.h
+        src/api/raspi/raspicam.h
+        src/api/raspi/raspicam_cv.h
+        src/api/raspi/raspicamtypes.h)
     target_link_libraries(${FILTER_NAME} PUBLIC raspicam raspicam_cv)
 else(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
         src/CMonoCameraFilter.cpp
-        src/interfaces/unity/CMonoCameraUnityInterface.cpp
-        src/interfaces/unity/CMonoCameraUnityInterface.h
-        src/interfaces/android/CNativeCameraInterface.cpp
-        src/interfaces/android/CNativeCameraInterface.h)
+        src/api/unity/CMonoCameraUnityInterface.cpp
+        src/api/unity/CMonoCameraUnityInterface.h
+        src/api/android/CNativeCameraInterface.cpp
+        src/api/android/CNativeCameraInterface.h)
     target_include_directories(${FILTER_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
 endif(RASPBERRY_PI)
 
