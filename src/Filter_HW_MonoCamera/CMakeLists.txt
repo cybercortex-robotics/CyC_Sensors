@@ -12,13 +12,7 @@ if(RASPBERRY_PI)
         src/interfaces/raspi/raspicam.h
         src/interfaces/raspi/raspicam_cv.h
         src/interfaces/raspi/raspicamtypes.h)
-    target_link_directories(${FILTER_NAME}
-        PUBLIC 
-            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
-    target_link_libraries(${FILTER_NAME}
-        PUBLIC
-            raspicam
-            raspicam_cv)
+    target_link_libraries(${FILTER_NAME} PUBLIC raspicam raspicam_cv)
 else(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
@@ -27,13 +21,17 @@ else(RASPBERRY_PI)
         src/interfaces/unity/CMonoCameraUnityInterface.h
         src/interfaces/android/CNativeCameraInterface.cpp
         src/interfaces/android/CNativeCameraInterface.h)
-    target_include_directories(${FILTER_NAME}
-        PUBLIC
-            ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
-    target_link_directories(${FILTER_NAME}
-        PUBLIC 
-            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    target_include_directories(${FILTER_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
 endif(RASPBERRY_PI)
+
+target_include_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
+
+target_link_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC

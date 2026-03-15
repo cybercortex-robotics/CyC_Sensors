@@ -24,10 +24,15 @@ add_library(${FILTER_NAME} SHARED
     src/api/android/CNativeSensor_API.h
     src/api/unity/CImuUnity_API.cpp
     src/api/unity/CImuUnity_API.h)
+
+target_include_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
         
 target_link_directories(${FILTER_NAME}
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    PUBLIC
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
@@ -77,9 +82,14 @@ add_executable(tu_Imu
     src/api/MPU9250/rs232.h 
     src/api/MPU9250/rs232.c)
 
+target_include_directories(tu_Imu
+    PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
+        
 target_link_directories(tu_Imu
     PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 target_link_libraries(tu_Imu
     PUBLIC

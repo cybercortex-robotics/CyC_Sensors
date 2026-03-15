@@ -15,12 +15,14 @@ add_library(${FILTER_NAME} SHARED
 
 target_include_directories(${FILTER_NAME}
     PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include
         ${CMAKE_SOURCE_DIR}/CyC_Robots/src/RealSense/src/
         ${CMAKE_SOURCE_DIR}/CyC_Robots/src/RealSense/src/realsense-2.50.0/include)
        
 target_link_directories(${FILTER_NAME}
     PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 # Check for Raspberry Pi platform
 if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
