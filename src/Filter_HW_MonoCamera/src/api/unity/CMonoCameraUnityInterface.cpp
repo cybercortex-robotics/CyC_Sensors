@@ -1,5 +1,5 @@
 #include "CMonoCameraUnityInterface.h"
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 #include <opencv2/opencv.hpp>
 
 bool CMonoCameraUnityInterface::enable(std::string ip, std::string port)

@@ -50,13 +50,13 @@ private:
 	bool getLidarPose(CPose& _out_pose);
 
 private:
-	CyC_INT	m_InterfaceType = Lidar_SIM_INTERFACE;
+	CyC_INT		m_InterfaceType = Lidar_SIM_INTERFACE;
 	CycVoxels	m_LidarVoxels;
 
-    CHesaiLidarInterface* m_HesaiLidarInterface = nullptr;
-    CLidarSlamwareInterface* m_SlamwareLidarInterface = nullptr;
+    CHesaiLidarInterface*		m_HesaiLidarInterface = nullptr;
+    CLidarSlamwareInterface*	m_SlamwareLidarInterface = nullptr;
 #ifdef Build_Robot_Livox
-	std::shared_ptr<CLivoxApi> m_pLivox;
+	std::shared_ptr<CLivoxApi>	m_pLivox;
 #endif
 
 	// Pose input data filter
@@ -64,9 +64,9 @@ private:
 	CyC_TIME_UNIT   m_lastReadTsPose = 0;
 	CLsLidar        m_lslidar;
 
-	std::mutex m_mutex;
-	std::thread m_thread;
-	std::vector<ScanPoint> m_lidar_points;
+	std::mutex				m_mutex;
+	std::thread				m_thread;
+	std::vector<ScanPoint>	m_lidar_points;
 };
 
 #endif //CLIDARFILTER_H_

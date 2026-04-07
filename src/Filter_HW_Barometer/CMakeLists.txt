@@ -70,6 +70,6 @@ else ()
 endif()
 
 if (Build_Robot_BetaFlight)
-    add_definitions(-DENABLE_BETAFLIGHT)
+    add_definitions(-DBuild_Robot_BetaFlight)
     target_link_libraries(${FILTER_NAME} PRIVATE Robot_BetaFlight)
 endif (Build_Robot_BetaFlight)

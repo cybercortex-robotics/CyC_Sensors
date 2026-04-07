@@ -2,7 +2,7 @@
 // Author: Sorin Mihai Grigorescu
 
 #include "CImuUnity_API.h"
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 
 bool CImuUnity_API::enable(std::string ip, std::string port)
 {

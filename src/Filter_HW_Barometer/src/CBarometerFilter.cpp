@@ -79,7 +79,7 @@ int CBarometerFilter::StringToEnumType(const std::string& str_type)
     if (str_type.compare("sim") == 0)
         return BAROMETER_SIM_API;
     else if (str_type.compare("betaflight") == 0)
-        return BAROMETER_BEtAFLIGHT_API;
+        return BAROMETER_BETAFLIGHT_API;
 
     return BAROMETER_SIM_API;
 }

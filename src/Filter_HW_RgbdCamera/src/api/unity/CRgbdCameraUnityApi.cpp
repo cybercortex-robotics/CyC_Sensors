@@ -2,7 +2,7 @@
 // Author: Sorin Mihai Grigorescu
 
 #include "CRgbdCameraUnityApi.h"
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 #include <opencv2/opencv.hpp>
 
 bool CRGBDCameraUnityApi::enable(std::string ip, std::string port)
