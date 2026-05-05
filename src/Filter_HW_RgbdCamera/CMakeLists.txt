@@ -8,9 +8,10 @@ add_library(${FILTER_NAME} SHARED
     src/CRgbdCameraFilter.cpp
     src/CRgbdUtils.h
     src/CRgbdUtils.cpp
-    src/api/unity/CRgbdCameraUnityApi.cpp
     src/api/unity/CRgbdCameraUnityApi.h
-    #${OPENNI2_FILES}
+    src/api/unity/CRgbdCameraUnityApi.cpp
+    #src/api/openni/COpenNI2API.h
+    #src/api/openni/COpenNI2API.cpp
 )
 
 target_include_directories(${FILTER_NAME}
