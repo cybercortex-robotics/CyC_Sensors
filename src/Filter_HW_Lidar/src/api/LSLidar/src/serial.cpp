@@ -37,13 +37,11 @@ std::vector<std::byte> Serial::read_some(std::int64_t length, std::chrono::milli
 bool Serial::read_exact_into(std::byte* buf, std::size_t length, std::chrono::milliseconds timeout) const
 {
     std::int64_t total_read = 0;
-    while (total_read < length)
+    while (total_read < static_cast<std::int64_t>(length))
     {
         auto const read_size = read_some_into(std::next(buf, total_read), length - total_read, timeout);
         if (read_size < 0)
-        {
             return false;
-        }
 
         total_read += read_size;
     }
@@ -110,7 +108,7 @@ bool Serial::write_exact(std::vector<std::byte> const& vec, std::chrono::millise
 bool Serial::write_exact(std::vector<std::byte> const& vec, std::size_t offset, std::chrono::milliseconds timeout) const
 {
     std::int64_t total_write = offset;
-    while (total_write < vec.size())
+    while (total_write < static_cast<std::int64_t>(vec.size()))
     {
         auto const write_size = write_some(vec, total_write, timeout);
         if (write_size < 0)

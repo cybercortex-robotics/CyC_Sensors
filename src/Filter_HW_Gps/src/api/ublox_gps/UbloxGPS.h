@@ -51,11 +51,11 @@ struct SGpsData
     double vertical_acc_est = 0.;
     double horizontal_acc_est = 0.;
     double speed_acc_est = 0.;
-    uint32_t heading_acc_est = 0.;
+    uint32_t heading_acc_est = 0;
     bool head_veh_valid = false;
-    int32_t head_veh = 0.;
-    int16_t mag_dec = 0.;
-    uint16_t mag_acc = 0.;
+    int32_t head_veh = 0;
+    int16_t mag_dec = 0;
+    uint16_t mag_acc = 0;
 };
 
 class UbloxGPS

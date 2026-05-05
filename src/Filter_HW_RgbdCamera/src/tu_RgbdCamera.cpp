@@ -215,7 +215,6 @@ CyC_INT main(CyC_INT argc, char** argv)
 void cam_thread()
 {
     CyC_INT idx = 0;
-    char str[128];
     
     while (true)
     {

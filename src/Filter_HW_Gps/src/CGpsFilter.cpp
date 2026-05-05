@@ -235,9 +235,9 @@ bool CGpsFilter::process()
 		auto data = m_ublox_gps->getData();
 		if (data)
 		{
-			gps.lat = data->lat;
-			gps.lng = data->lng;
-			gps.alt = data->alt;
+			gps.lat = static_cast<float>(data->lat);
+			gps.lng = static_cast<float>(data->lng);
+			gps.alt = static_cast<float>(data->alt);
 
 			bReturn = true;
 		}
