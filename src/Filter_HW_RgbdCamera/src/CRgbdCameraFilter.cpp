@@ -156,7 +156,7 @@ bool CRgbdCameraFilter::disable()
 bool CRgbdCameraFilter::process()
 {
     bool bReturn(false);
-    CyC_TIME_UNIT ts;
+    CyC_TIME_UNIT ts = -1;
     cv::Mat rgb;
     cv::Mat depth;
 
@@ -173,7 +173,14 @@ bool CRgbdCameraFilter::process()
     else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_REALSENSE_API)
     {
         m_RealSense->get_images(ts, rgb, depth);
-        bReturn = true;
+
+        if (m_TsFirst == -1)
+            m_TsFirst = ts;
+        float diff = static_cast<float>(ts - m_TsFirst) * MSEC2SEC;
+
+        // Wait 2 seconds before publishing the first image
+        if (diff > 2.f)
+            bReturn = true;
     }
     else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_OPENNI_API)
     {
