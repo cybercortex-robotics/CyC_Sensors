@@ -244,7 +244,7 @@ void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     enum { TS_STOP, SAMPLING_TIME, TS_IMAGE, RGB_PATH, DEPTH_PATH, NUM };
     if (row.size() != NUM)
     {
-        spdlog::error("{}: Wrong number of columns. {} provided, but expected {}.", typeid(*this).name(), row.size(), NUM);
+        spdlog::error("{}: Wrong number of columns. {} provided, but expected {}.", typeid(*this).name(), row.size(), static_cast<int>(NUM));
         return;
     }
 
