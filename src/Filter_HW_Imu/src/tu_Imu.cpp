@@ -201,7 +201,7 @@ int main(int argc, char** argv)
             }
             else
             {
-                spdlog::error("Unrecognized API '{}'", m_ApiType);
+                spdlog::error("Unrecognized API '{}'", static_cast<int>(m_ApiType));
             }
 
 
