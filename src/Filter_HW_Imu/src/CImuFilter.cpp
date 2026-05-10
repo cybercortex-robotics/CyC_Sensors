@@ -45,7 +45,7 @@ CImuFilter::CImuFilter(const ConfigFilterParameters& _params) :
     if (!_params.CustomParameters.at("calibration").empty())
     {
         fs::path calib_file = fs::path(_params.sGlobalBasePath) / fs::path(_params.CustomParameters.at("calibration"));
-        this->m_pSensorModel = new CImuSensorModel(calib_file.string());
+        this->m_pSensorModel = std::make_unique<CImuSensorModel>(calib_file.string());
     }
 
     // Check if a realsense robot is already registered

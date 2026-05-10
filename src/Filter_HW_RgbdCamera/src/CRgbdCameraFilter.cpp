@@ -49,7 +49,7 @@ CRgbdCameraFilter::CRgbdCameraFilter(const ConfigFilterParameters& _params) :
     {
         CStringUtils::stringToBool(m_CustomParameters["Rectify"], m_bRectifyImages);
         fs::path calib_file = fs::path(_params.sGlobalBasePath) / fs::path(_params.CustomParameters.at("CalibrationFile"));
-        this->m_pSensorModel = new CPinholeCameraSensorModel(calib_file.string());
+        this->m_pSensorModel = std::make_unique<CPinholeCameraSensorModel>(calib_file.string());
     }
 }
 
@@ -230,7 +230,7 @@ bool CRgbdCameraFilter::process()
 
 void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry, const std::string& _db_root_path)
 {
-    CPinholeCameraSensorModel* sensor_model = static_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel);
+    CPinholeCameraSensorModel* sensor_model = static_cast<CPinholeCameraSensorModel*>(getSensorModel());
     
     // Update sensor pose
     CPose pose;

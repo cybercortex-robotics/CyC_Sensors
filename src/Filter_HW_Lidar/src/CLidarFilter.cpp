@@ -76,7 +76,7 @@ CLidarFilter::CLidarFilter(const ConfigFilterParameters _params) :
 	// Load the sensor model
 	if (!m_CustomParameters.at("CalibrationFile").empty())
 	{
-		this->m_pSensorModel = new CLidarSensorModel(fs::path(_params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
+		this->m_pSensorModel = std::make_unique<CLidarSensorModel>(fs::path(_params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
 	}
 }
 
@@ -181,7 +181,7 @@ bool CLidarFilter::disable()
 bool CLidarFilter::process()
 {
 	bool bReturn(false);
-	const CLidarSensorModel* lidar_sensor_model = static_cast<CLidarSensorModel*>(this->m_pSensorModel);
+	const CLidarSensorModel* lidar_sensor_model = static_cast<CLidarSensorModel*>(getSensorModel());
 
 	CPose pose;
 	if (getLidarPose(pose))

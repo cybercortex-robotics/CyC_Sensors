@@ -55,7 +55,7 @@ CMonoCameraFilter::CMonoCameraFilter(ConfigFilterParameters _params) :
     {
         CStringUtils::stringToBool(m_CustomParameters["Rectify"], m_bRectifyImages);
         fs::path calib_file = fs::path(_params.sGlobalBasePath) / fs::path(m_CustomParameters.at("CalibrationFile"));
-        this->m_pSensorModel = new CPinholeCameraSensorModel(calib_file.string());
+        this->m_pSensorModel = std::make_unique<CPinholeCameraSensorModel>(calib_file.string());
     }
     else
     {
@@ -67,8 +67,6 @@ CMonoCameraFilter::~CMonoCameraFilter()
 {
     if (m_bIsEnabled)
         disable();
-
-    delete this->m_pSensorModel;
 
 #ifdef __ANDROID_API__
     delete m_ndkCamera;
@@ -316,7 +314,7 @@ bool CMonoCameraFilter::process()
     
     // Rectify image
     if (m_bRectifyImages)
-        dynamic_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel)->undistortImage(frame, frame);
+        dynamic_cast<CPinholeCameraSensorModel*>(getSensorModel())->undistortImage(frame, frame);
     
     CycImages dst;
     dst.emplace_back(frame);
@@ -329,7 +327,7 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
 {
 #ifndef __ANDROID_API__
     this->m_bIsProcessing = true;
-    CPinholeCameraSensorModel* sensor_model = dynamic_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel);
+    CPinholeCameraSensorModel* sensor_model = dynamic_cast<CPinholeCameraSensorModel*>(getSensorModel());
 
     // Update sensor pose
     CPose pose;

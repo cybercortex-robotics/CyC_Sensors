@@ -39,8 +39,6 @@ CBarometerFilter::~CBarometerFilter()
 {
     if (m_bIsEnabled)
         disable();
-
-    delete this->m_pSensorModel;
 }
 
 bool CBarometerFilter::enable()

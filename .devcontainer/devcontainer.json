@@ -1,0 +1,34 @@
+{
+    "name": "CyC_Sensors build env",
+    "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
+    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "runArgs": [
+        "--network=host"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "llvm-vs-code-extensions.vscode-clangd",
+                "twxs.cmake",
+                "ms-vscode.cmake-tools",
+                "ms-vscode.cpptools",
+                "vadimcn.vscode-lldb"
+            ],
+            "settings": {
+                "C_Cpp.intelliSenseEngine": "disabled",
+                "C_Cpp.autocomplete": "disabled",
+                "C_Cpp.errorSquiggles": "disabled",
+
+                "clangd.path": "/usr/bin/clangd",
+                "clangd.arguments": [
+                    "--background-index",
+                    "--clang-tidy",
+                    "--completion-style=detailed",
+                    "--header-insertion=iwyu",
+                    "--pch-storage=memory"
+                ]
+            }
+        }
+    },
+    "remoteUser": "vscode"
+}
