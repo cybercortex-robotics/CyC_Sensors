@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #ifndef CRgbdCameraFilter_H_
@@ -39,7 +39,8 @@ private:
 
 	std::shared_ptr<CRealSense2Api> m_RealSense;
 
-	bool m_bRectifyImages;
+	bool 			m_bRectifyImages = false;
+	CyC_TIME_UNIT	m_TsFirst = -1;
 
 	// Updates pose of the camera
 	CCycFilterBase*	m_pPoseDataFilter = nullptr;

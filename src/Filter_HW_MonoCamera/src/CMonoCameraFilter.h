@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #ifndef CMONOCAMERA_H_
@@ -17,11 +17,11 @@
 #include "vision/CTriangulation.h"
 
 #if !defined(RASPBERRY_PI)
-#include "interfaces/unity/CMonoCameraUnityInterface.h"
+#include "api/unity/CMonoCameraUnityInterface.h"
 #endif
 
 #ifdef RASPBERRY_PI
-#include "interfaces/raspi/CMonoCameraRaspiInterface.h"
+#include "api/raspi/CMonoCameraRaspiInterface.h"
 #endif
 
 #ifdef __ANDROID_API__

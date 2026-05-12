@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+mkdir -p build
+targets=$(cd src && for d in */; do printf -- '-DBuild_%s=ON ' "${d%/}"; done)
+
+cmake $targets -DBuild_Robot_RealSense=ON "$@" -S . -B build

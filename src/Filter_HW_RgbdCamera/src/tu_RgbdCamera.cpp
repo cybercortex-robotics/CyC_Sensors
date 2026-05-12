@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 /* 
@@ -32,18 +32,12 @@
 //#include "CDrawingPrimitives.h"
 //#include "CDrawerWorld.h"
 
-bool        bSaveImages(false);
-std::string sSaveFolder;
-
+CTimer timer;
 std::unique_ptr<CPinholeCameraSensorModel> pCamSensorModel;
-CRgbdUtils::RGBDCameraApiType m_InterfaceType = CRgbdUtils::RGBD_CAMERA_OPENNI_API;
+CRgbdUtils::RGBDCameraApiType m_InterfaceType = CRgbdUtils::RGBD_CAMERA_UNKNOWN;
 //std::unique_ptr<COpenNI2API> openni_api;
 std::shared_ptr<CRealSense2Api> m_RealSense2 = CRealSense2Api::create_instance();
 
-CTimer timer;
-cv::Point ptMouseDepth(0, 0);
-
-void onMouse(CyC_INT event, CyC_INT x, CyC_INT y, CyC_INT, void*);
 void cam_thread();
 
 void showUsage()
@@ -53,8 +47,7 @@ void showUsage()
         "Options:\n"
         "  --oni    # OpenNI2 interface [default]\n"
         "  --rs     # RealSense2 interface\n"
-        "  --save   # Save the RGB and Depth images to the specified folder\n"
-        "eg: tu_RGBDCamera ../etc/calibration/modelcar/kinect_camera.cal\n");
+        "eg: tu_RgbdCamera ../etc/calibration/cam/camera.cal\n");
     exit(1);
 }
 
@@ -150,20 +143,12 @@ CyC_INT main(CyC_INT argc, char** argv)
             m_InterfaceType = CRgbdUtils::RGBD_CAMERA_REALSENSE_API;
             continue;
         }
-        else if (strcmp(argv[i], "--save") == 0)
-        {
-            bSaveImages = true;
-            sSaveFolder = argv[i + 1];
-            ++i;
-            continue;
-        }
     }
 
-    // Check if folder exists
-    if (bSaveImages && !CFileUtils::FolderExist(sSaveFolder.c_str()))
+    if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_UNKNOWN)
     {
-        std::cout << "Storage folder not found. Exiting." << std::endl;
-        exit(EXIT_FAILURE);
+        std::cout << "No valid camera API selected. Exiting." << std::endl;
+        return EXIT_SUCCESS;
     }
 
     // Load calibration data
@@ -227,87 +212,34 @@ CyC_INT main(CyC_INT argc, char** argv)
     return EXIT_SUCCESS;
 }
 
-void onMouse(CyC_INT event, CyC_INT x, CyC_INT y, CyC_INT, void*)
-{
-    ptMouseDepth.x = x;
-    ptMouseDepth.y = y;
-}
-
 void cam_thread()
 {
     CyC_INT idx = 0;
-    char str[128];
-
-    std::string sRgbFolder = sSaveFolder + "/left";
-    std::string sDepthFolder = sSaveFolder + "/right";
-    if (bSaveImages)
-    {
-        for (const auto& entry : std::filesystem::directory_iterator(sSaveFolder))
-            std::filesystem::remove_all(entry.path());
-
-        if (!std::filesystem::create_directory(sRgbFolder) || !std::filesystem::create_directory(sDepthFolder))
-        {
-            std::cout << "ERROR: Storage subfolders could not be created. Exiting." << std::endl;
-            return;
-        }
-    }
-
-    cv::namedWindow("depth");
-
+    
     while (true)
     {
         timer.restart();
-        CyC_TIME_UNIT ts;
+        CyC_TIME_UNIT ts_cam;
         cv::Mat img_rgb, img_depth_mm;
         CycImus imu_cache;
 
         /*if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_OPENNI_API)
             openni_api->grab(img_rgb, img_depth_mm);
-        else*/ if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_REALSENSE_API)
-            m_RealSense2->get_rs_data(ts, img_rgb, img_depth_mm, imu_cache);
+        else*/ 
+        if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_REALSENSE_API)
+        {
+            //m_RealSense2->get_images(ts, img_rgb, img_depth_mm);
+            //m_RealSense2->get_imu_cache(imu_cache);
+            m_RealSense2->get_rs_data(ts_cam, img_rgb, img_depth_mm, imu_cache);
+        }
 
         if (!img_rgb.empty() && !img_depth_mm.empty())
         {
-            if (bSaveImages)
-            {
-                snprintf(str, sizeof(str) - 1, "%s/%06d.png", sRgbFolder.c_str(), idx);
-                //cv::imwrite(str, rgb.clone());
-
-                //std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
-                snprintf(str, sizeof(str) - 1, "%s/%06d.png", sDepthFolder.c_str(), idx);
-                //cv::imwrite(str, depth.clone());
-
-                //std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            }
-
-            if (!img_depth_mm.empty())
-            {
-                cv::Mat img_depth_meter;
-
-                if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_OPENNI_API)
-                    img_depth_meter = CDepthImageProcessing::asus2depth(img_depth_mm);
-                else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_REALSENSE_API)
-                    img_depth_meter = img_depth_mm.clone();
-
-                cv::setMouseCallback("depth", onMouse, 0);
-                float depth_meters = img_depth_meter.at<float>(ptMouseDepth.y, ptMouseDepth.x);
-
-                float fDepthScaleFactor = 1000.f / 16.f;  // Factor used to convert from meters to depth in range of [0-255]
-                cv::Mat imgR8UC1;
-                img_depth_meter.convertTo(imgR8UC1, CV_8UC1, fDepthScaleFactor);
-
-                snprintf(str, sizeof(str) - 1, "(%d, %d): %f", ptMouseDepth.x, ptMouseDepth.y, depth_meters);
-                cv::putText(imgR8UC1, str, cv::Point(15, 20), cv::FONT_HERSHEY_SIMPLEX, 0.6, color::white, 1);
-
-                cv::imshow("depth", imgR8UC1);
-            }
-
             timer.stop();
-            std::cout << "Time: " << timer.getElapsedTimeMilliseconds() << "\tIMU samples: " << imu_cache.size() << std::endl;
+            std::cout << "Time: " << timer.getElapsedTimeMilliseconds() << "\tImu samples: " << imu_cache.size() << std::endl;
 
             cv::imshow("rgb", img_rgb);
-            cv::waitKey(30);
+            cv::waitKey(1);
         }
 
         idx++;

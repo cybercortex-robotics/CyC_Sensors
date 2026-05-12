@@ -167,7 +167,7 @@ void CLsLidar::impl::data_processing(const std::vector<std::byte>& packet_bytes)
         degree -= 360.;
     }
 
-    const std::int32_t package_points = (packet_bytes.size() - 20) / 2;
+    const std::int32_t package_points = static_cast<std::int32_t>((packet_bytes.size() - 20) / 2);
     const std::int32_t point_len = 2;
     std::int32_t invalid_value = 0;
     for (std::int32_t i = 0; i < (package_points * point_len); i += point_len)

@@ -16,3 +16,7 @@ target_include_directories(lslidar
         include)
 
 target_link_libraries(lslidar PUBLIC CycToolkit)
+
+if(MSVC)
+    target_compile_definitions(lslidar PRIVATE _SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
+endif()

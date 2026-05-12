@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #include "CyC_TYPES.h"
@@ -201,7 +201,7 @@ int main(int argc, char** argv)
             }
             else
             {
-                spdlog::error("Unrecognized API '{}'", m_ApiType);
+                spdlog::error("Unrecognized API '{}'", static_cast<int>(m_ApiType));
             }
 
 
@@ -230,17 +230,16 @@ int main(int argc, char** argv)
 
             //update(dt, imu_curr);
             
-            if (counter % 10 == 0 && imu_cache.size() > 1)
+            /*if (counter % 10 == 0 && imu_cache.size() > 1)
             {
                 Bias bias;
                 std::cout << "vinsmono:\t" << integrate_vinsmono(imu_cache, bias) << std::endl;
                 std::cout << "orbslam:\t" << integrate_orbslam3(imu_cache, bias) << std::endl;
 
-                //std::cout << imu_curr << std::endl;
                 std::cout << "+++" << std::endl;
 
                 imu_cache.clear();
-            }
+            }*/
 
             ++counter;
             if (counter > 100000)

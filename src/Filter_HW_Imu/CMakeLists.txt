@@ -1,4 +1,4 @@
-# Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+# Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 
 set(FILTER_NAME Filter_HW_Imu)
@@ -24,10 +24,15 @@ add_library(${FILTER_NAME} SHARED
     src/api/android/CNativeSensor_API.h
     src/api/unity/CImuUnity_API.cpp
     src/api/unity/CImuUnity_API.h)
+
+target_include_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
         
 target_link_directories(${FILTER_NAME}
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    PUBLIC
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
@@ -43,6 +48,13 @@ if (WIN32)
 else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()
+
+if (Build_Robot_UnitreeA1)
+    add_definitions(-DENABLE_UNITREEA1)
+    target_link_libraries(${FILTER_NAME}
+        PRIVATE
+            Robot_UnitreeA1)
+endif (Build_Robot_UnitreeA1)
 
 # Build the filter into the filters folder
 set_target_properties(${FILTER_NAME} PROPERTIES
@@ -68,35 +80,34 @@ set_target_properties(${FILTER_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${CyC_FILTERS_PATH}"
 )
 
-
 # Test units
-add_executable(tu_Imu
-    src/tu_Imu.cpp
-    src/api/MPU9250/CImuMPU9250_API.h
-    src/api/MPU9250/CImuMPU9250_API.cpp
-    src/api/MPU9250/rs232.h 
-    src/api/MPU9250/rs232.c)
+if (${Build_UnitTests})
+    add_executable(tu_Imu
+        src/tu_Imu.cpp
+        src/api/MPU9250/CImuMPU9250_API.h
+        src/api/MPU9250/CImuMPU9250_API.cpp
+        src/api/MPU9250/rs232.h 
+        src/api/MPU9250/rs232.c)
 
-target_link_directories(tu_Imu
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    target_include_directories(tu_Imu
+        PUBLIC
+            ${CyC_THIRD_PARTY}/enet-1.3.14/include)
+            
+    target_link_directories(tu_Imu
+        PUBLIC 
+            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+            ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
-target_link_libraries(tu_Imu
-    PUBLIC
-        ${FILTER_NAME}
-        CycToolkit
-        ${CyC_OPENCV_WORLD}
-        Robot_RealSense)
+    target_link_libraries(tu_Imu
+        PUBLIC
+            ${FILTER_NAME}
+            CycToolkit
+            ${CyC_OPENCV_WORLD}
+            Robot_RealSense)
 
-if (WIN32)
-    target_link_libraries(tu_Imu PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_Imu PUBLIC config++ fmt)
+    if (WIN32)
+        target_link_libraries(tu_Imu PUBLIC libconfig++)
+    else ()
+        target_link_libraries(tu_Imu PUBLIC config++ fmt)
+    endif()
 endif()
-
-if (Build_Robot_UnitreeA1)
-    add_definitions(-DENABLE_UNITREEA1)
-    target_link_libraries(${FILTER_NAME}
-        PRIVATE
-            Robot_UnitreeA1)
-endif (Build_Robot_UnitreeA1)

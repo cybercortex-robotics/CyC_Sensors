@@ -4,6 +4,11 @@
 #endif // WIN32
 #include <SparkFun_u-blox_GNSS_Arduino_Library.h>
 #include <Stream.h>
+
+#ifdef F
+#undef F
+#endif
+
 #include <spdlog/spdlog.h>
 
 static const size_t UBLOX_SERIAL_PORTNR = 32;

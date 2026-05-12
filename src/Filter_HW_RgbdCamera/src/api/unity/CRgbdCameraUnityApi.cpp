@@ -1,8 +1,8 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #include "CRgbdCameraUnityApi.h"
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 #include <opencv2/opencv.hpp>
 
 bool CRGBDCameraUnityApi::enable(std::string ip, std::string port)
@@ -180,7 +180,7 @@ std::string CRGBDCameraUnityApi::base64_decode(std::string const& encodedString)
         char_array_4[i++] = encodedString[in_]; in_++;
         if (i == 4) {
             for (i = 0; i < 4; i++)
-                char_array_4[i] = base64_chars.find(char_array_4[i]);
+                char_array_4[i] = static_cast<unsigned char>(base64_chars.find(char_array_4[i]));
 
             char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
             char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
@@ -197,7 +197,7 @@ std::string CRGBDCameraUnityApi::base64_decode(std::string const& encodedString)
             char_array_4[j] = 0;
 
         for (j = 0; j < 4; j++)
-            char_array_4[j] = base64_chars.find(char_array_4[j]);
+            char_array_4[j] = static_cast<unsigned char>(base64_chars.find(char_array_4[j]));
 
         char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
         char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);

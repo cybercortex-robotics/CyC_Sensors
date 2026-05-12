@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #include "CMonoCameraFilter.h"
@@ -55,7 +55,7 @@ CMonoCameraFilter::CMonoCameraFilter(ConfigFilterParameters _params) :
     {
         CStringUtils::stringToBool(m_CustomParameters["Rectify"], m_bRectifyImages);
         fs::path calib_file = fs::path(_params.sGlobalBasePath) / fs::path(m_CustomParameters.at("CalibrationFile"));
-        this->m_pSensorModel = new CPinholeCameraSensorModel(calib_file.string());
+        this->m_pSensorModel = std::make_unique<CPinholeCameraSensorModel>(calib_file.string());
     }
     else
     {
@@ -67,8 +67,6 @@ CMonoCameraFilter::~CMonoCameraFilter()
 {
     if (m_bIsEnabled)
         disable();
-
-    delete this->m_pSensorModel;
 
 #ifdef __ANDROID_API__
     delete m_ndkCamera;
@@ -316,7 +314,7 @@ bool CMonoCameraFilter::process()
     
     // Rectify image
     if (m_bRectifyImages)
-        dynamic_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel)->undistortImage(frame, frame);
+        dynamic_cast<CPinholeCameraSensorModel*>(getSensorModel())->undistortImage(frame, frame);
     
     CycImages dst;
     dst.emplace_back(frame);
@@ -329,7 +327,7 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
 {
 #ifndef __ANDROID_API__
     this->m_bIsProcessing = true;
-    CPinholeCameraSensorModel* sensor_model = dynamic_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel);
+    CPinholeCameraSensorModel* sensor_model = dynamic_cast<CPinholeCameraSensorModel*>(getSensorModel());
 
     // Update sensor pose
     CPose pose;
@@ -339,12 +337,13 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     csv::reader::row row;
     row.parse_line(_datastream_entry, ',');
 
-    enum { TS_STOP, SAMPLING_TIME, IMAGE_PATH_LEFT, IMAGE_PATH_RIGHT, NUM };
+    enum { TS_STOP, SAMPLING_TIME, TS_IMAGE, IMAGE_PATH_LEFT, IMAGE_PATH_RIGHT, NUM };
     if (row.size() != NUM)
     {
-        spdlog::error("CMonoCamera: Wrong number of columns. {} provided, but expected {}.", row.size(), NUM);
+        spdlog::error("CMonoCamera: Wrong number of columns. {} provided, but expected {}.", row.size(), static_cast<int>(NUM));
         return;
     }
+    CyC_TIME_UNIT ts_image = row.get<CyC_TIME_UNIT>(TS_IMAGE);
 
     const std::string img_path = _db_root_path + row.get<std::string>(IMAGE_PATH_LEFT);
     cv::Mat frame = cv::imread(img_path, cv::IMREAD_ANYCOLOR);
@@ -354,16 +353,13 @@ void CMonoCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
         sensor_model->undistortImage(frame, frame);
 
     CycImages output;
-    output.emplace_back(frame);
+    output.emplace_back(frame, ts_image);
 
     const auto tTimestampStop  = row.get<CyC_TIME_UNIT>(TS_STOP);
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
 
     updateData(output, std::unordered_map<CycDatablockKey, CyC_TIME_UNIT>(), tTimestampStart, tTimestampStop, tSamplingTime);
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(40));
-    this->m_bIsProcessing = false;
 #endif
 }
 

@@ -1,4 +1,4 @@
-# Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+# Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 
 set(FILTER_NAME Filter_HW_MonoCamera)
@@ -7,48 +7,43 @@ if(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
         src/CMonoCameraFilter.cpp
-        src/interfaces/raspi/CMonoCameraRaspiInterface.cpp
-        src/interfaces/raspi/CMonoCameraRaspiInterface.h
-        src/interfaces/raspi/raspicam.h
-        src/interfaces/raspi/raspicam_cv.h
-        src/interfaces/raspi/raspicamtypes.h)
-    target_link_directories(${FILTER_NAME}
-        PUBLIC 
-            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
-    target_link_libraries(${FILTER_NAME}
-        PUBLIC
-            raspicam
-            raspicam_cv)
+        src/api/raspi/CMonoCameraRaspiInterface.cpp
+        src/api/raspi/CMonoCameraRaspiInterface.h
+        src/api/raspi/raspicam.h
+        src/api/raspi/raspicam_cv.h
+        src/api/raspi/raspicamtypes.h)
+    target_link_libraries(${FILTER_NAME} PUBLIC raspicam raspicam_cv)
 else(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
         src/CMonoCameraFilter.cpp
-        src/interfaces/unity/CMonoCameraUnityInterface.cpp
-        src/interfaces/unity/CMonoCameraUnityInterface.h
-        src/interfaces/android/CNativeCameraInterface.cpp
-        src/interfaces/android/CNativeCameraInterface.h)
-    target_include_directories(${FILTER_NAME}
-        PUBLIC
-            ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
-    target_link_directories(${FILTER_NAME}
-        PUBLIC 
-            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+        src/api/unity/CMonoCameraUnityInterface.cpp
+        src/api/unity/CMonoCameraUnityInterface.h
+        src/api/android/CNativeCameraInterface.cpp
+        src/api/android/CNativeCameraInterface.h)
+    target_include_directories(${FILTER_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
 endif(RASPBERRY_PI)
+
+target_include_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
+
+target_link_directories(${FILTER_NAME}
+    PUBLIC
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
         enet
-        config++
-        fmt
         CycCore
         CycToolkit
         ${CyC_OPENCV_WORLD})
 
 if (WIN32)
-    target_link_libraries(${FILTER_NAME}
-        PUBLIC
-            ws2_32
-            winmm)
+    target_link_libraries(${FILTER_NAME} PUBLIC libconfig++ ws2_32 winmm)
+else ()
+    target_link_libraries(${FILTER_NAME} PUBLIC config++ fmt)
 endif()
 
 if (Build_Robot_ARParotDrone)

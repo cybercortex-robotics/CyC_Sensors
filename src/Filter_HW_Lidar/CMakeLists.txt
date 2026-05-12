@@ -1,4 +1,4 @@
-# Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+# Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 
 set(FILTER_NAME Filter_HW_Lidar)
@@ -33,7 +33,6 @@ target_include_directories(${FILTER_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar/include
         ${CMAKE_CURRENT_SOURCE_DIR}/src/api/HesaiLidar/include/PandarGeneralRaw/include
-        ${CMAKE_SOURCE_DIR}/src/cyc_robots/Livox/src
         ${Boost_INCLUDE_DIRS}
         ${PCL_INCLUDE_DIRS})
 
@@ -48,7 +47,7 @@ target_link_libraries(${FILTER_NAME}
 
 if(DEFINED CACHE{Robot_Livox_PATH})
     target_link_directories(${FILTER_NAME} PUBLIC ${Robot_Livox_PATH})
-    target_link_libraries(${FILTER_NAME} PUBLIC Robot_Livox)
+    target_link_libraries(${FILTER_NAME} PUBLIC)
 endif()
 
 if (WIN32)
@@ -65,6 +64,11 @@ if (NOT WIN32)
     #        ${PCL_IO_LIBRARIES}
     #        PandarGeneralSDK
     #        pcap)
+endif ()
+
+if (Build_Robot_Livox)
+    target_link_libraries(${FILTER_NAME} PUBLIC Robot_Livox)
+    target_compile_definitions(${FILTER_NAME} PUBLIC -DBuild_Robot_Livox)
 endif ()
 
 # Build the filter into the filters folder
@@ -91,17 +95,18 @@ set_target_properties(${FILTER_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${CyC_FILTERS_PATH}"
 )
 
-# Test unit
-add_executable(tu_Lidar src/tu_Lidar.cpp)
-target_include_directories(tu_Lidar PUBLIC ${CMAKE_SOURCE_DIR}/src/cyc_robots/Livox/src)
-target_link_directories(tu_Lidar PUBLIC ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
-target_link_libraries(tu_Lidar PUBLIC CycToolkit ${CyC_OPENCV_WORLD})
-if(DEFINED CACHE{Robot_Livox_PATH})
-    target_link_directories(tu_Lidar PUBLIC ${Robot_Livox_PATH})
-    target_link_libraries(tu_Lidar PUBLIC Robot_Livox)
-endif()
-if (WIN32)
-    target_link_libraries(tu_Lidar PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_Lidar PUBLIC config++ fmt)
+if (${Build_UnitTests})
+    add_executable(tu_Lidar src/tu_Lidar.cpp)
+    target_link_directories(tu_Lidar PUBLIC ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    target_link_libraries(tu_Lidar PUBLIC CycToolkit ${CyC_OPENCV_WORLD})
+    if(DEFINED CACHE{Robot_Livox_PATH})
+        target_link_directories(tu_Lidar PUBLIC ${Robot_Livox_PATH})
+        target_link_libraries(tu_Lidar PUBLIC Robot_Livox)
+    endif()
+    if (WIN32)
+        target_link_libraries(tu_Lidar PUBLIC libconfig++)
+        target_compile_definitions(tu_Lidar PRIVATE _SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
+    else ()
+        target_link_libraries(tu_Lidar PUBLIC config++ fmt)
+    endif()
 endif()

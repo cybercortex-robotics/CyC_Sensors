@@ -1,4 +1,4 @@
-# Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+# Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 
 set(FILTER_NAME Filter_HW_Gps)
@@ -44,6 +44,13 @@ target_link_libraries(${FILTER_NAME}
 
 if (WIN32)
     target_link_libraries(${FILTER_NAME} PUBLIC libconfig++ ws2_32 winmm)
+    target_compile_definitions(${FILTER_NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
+    set_source_files_properties(
+        src/api/ublox_gps/Print.cpp
+        src/api/ublox_gps/Utils.cpp
+        src/api/ublox_gps/SparkFun_u-blox_GNSS_Arduino_Library.cpp
+        src/api/ublox_gps/Stream_win32.cpp
+        PROPERTIES COMPILE_FLAGS "/w")
 else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()

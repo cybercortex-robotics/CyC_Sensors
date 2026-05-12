@@ -159,7 +159,7 @@ std::int64_t Serial::impl::read_some_into(std::byte* buf, std::size_t available_
         int	retry = 3;
         while (available_length > 0)
         {
-            auto const result = ReadFile(handle.get(), buf, available_length, &read_size, NULL);
+            auto const result = ReadFile(handle.get(), buf, static_cast<DWORD>(available_length), &read_size, NULL);
             if (read_size > 0)
             {
                 available_length -= read_size;
@@ -195,7 +195,7 @@ std::int64_t Serial::impl::read_some_into(std::byte* buf, std::size_t available_
     }
     else
     {
-        auto const result = ReadFile(handle.get(), buf, available_length, &read_size, NULL);
+        auto const result = ReadFile(handle.get(), buf, static_cast<DWORD>(available_length), &read_size, NULL);
         if (read_size > 0)
         {
             totalBytesRead += read_size;
@@ -241,7 +241,7 @@ std::int64_t Serial::impl::write_some(std::byte const* buf, std::size_t availabl
         int	retry = 3;
         while (available_length > 0)
         {
-            auto const result = WriteFile(handle.get(), buf, available_length, &write_size, NULL);
+            auto const result = WriteFile(handle.get(), buf, static_cast<DWORD>(available_length), &write_size, NULL);
             if (result && (write_size > 0))
             {
                 available_length -= write_size;
@@ -271,7 +271,7 @@ std::int64_t Serial::impl::write_some(std::byte const* buf, std::size_t availabl
     }
     else
     {
-        auto const result = WriteFile(handle.get(), buf, available_length, &write_size, NULL);
+        auto const result = WriteFile(handle.get(), buf, static_cast<DWORD>(available_length), &write_size, NULL);
         if (result && (write_size > 0))
         {
             totalBytesWrite += write_size;

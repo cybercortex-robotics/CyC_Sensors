@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #include "CRgbdCameraFilter.h"
@@ -49,7 +49,7 @@ CRgbdCameraFilter::CRgbdCameraFilter(const ConfigFilterParameters& _params) :
     {
         CStringUtils::stringToBool(m_CustomParameters["Rectify"], m_bRectifyImages);
         fs::path calib_file = fs::path(_params.sGlobalBasePath) / fs::path(_params.CustomParameters.at("CalibrationFile"));
-        this->m_pSensorModel = new CPinholeCameraSensorModel(calib_file.string());
+        this->m_pSensorModel = std::make_unique<CPinholeCameraSensorModel>(calib_file.string());
     }
 }
 
@@ -156,7 +156,7 @@ bool CRgbdCameraFilter::disable()
 bool CRgbdCameraFilter::process()
 {
     bool bReturn(false);
-    CyC_TIME_UNIT ts;
+    CyC_TIME_UNIT ts = -1;
     cv::Mat rgb;
     cv::Mat depth;
 
@@ -173,7 +173,14 @@ bool CRgbdCameraFilter::process()
     else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_REALSENSE_API)
     {
         m_RealSense->get_images(ts, rgb, depth);
-        bReturn = true;
+
+        if (m_TsFirst == -1)
+            m_TsFirst = ts;
+        float diff = static_cast<float>(ts - m_TsFirst) * MSEC2SEC;
+
+        // Wait 2 seconds before publishing the first image
+        if (diff > 2.f)
+            bReturn = true;
     }
     else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_OPENNI_API)
     {
@@ -223,7 +230,7 @@ bool CRgbdCameraFilter::process()
 
 void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry, const std::string& _db_root_path)
 {
-    CPinholeCameraSensorModel* sensor_model = static_cast<CPinholeCameraSensorModel*>(this->m_pSensorModel);
+    CPinholeCameraSensorModel* sensor_model = static_cast<CPinholeCameraSensorModel*>(getSensorModel());
     
     // Update sensor pose
     CPose pose;
@@ -237,7 +244,7 @@ void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     enum { TS_STOP, SAMPLING_TIME, TS_IMAGE, RGB_PATH, DEPTH_PATH, NUM };
     if (row.size() != NUM)
     {
-        spdlog::error("{}: Wrong number of columns. {} provided, but expected {}.", typeid(*this).name(), row.size(), NUM);
+        spdlog::error("{}: Wrong number of columns. {} provided, but expected {}.", typeid(*this).name(), row.size(), static_cast<int>(NUM));
         return;
     }
 
