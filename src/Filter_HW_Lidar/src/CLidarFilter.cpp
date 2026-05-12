@@ -1,4 +1,4 @@
-// Copyright (c) 2025 CyberCortex Robotics SRL. All rights reserved
+// Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 // Author: Sorin Mihai Grigorescu
 
 #include "CLidarFilter.h"
@@ -34,19 +34,21 @@ static int StringToEnumType(const std::string& str_ctrl_name)
 		return Lidar_Slamware_INTERFACE;
 	else if (str_ctrl_name == "lslidar")
 		return Lidar_LSLidar_INTERFACE;
+	else if (str_ctrl_name == "livox")
+		return Lidar_Livox_INTERFACE;
 
 	return Lidar_SIM_INTERFACE;
 }
 
-CLidarFilter::CLidarFilter(CycDatablockKey key) :
-	CCycFilterBase(key)
+CLidarFilter::CLidarFilter(CycDatablockKey _key) :
+	CCycFilterBase(_key)
 {
 	setFilterType("CyC_LIDAR_FILTER_TYPE");
 	m_OutputDataType = CyC_VOXELS;
 }
 
-CLidarFilter::CLidarFilter(const ConfigFilterParameters params) :
-	CCycFilterBase(params)
+CLidarFilter::CLidarFilter(const ConfigFilterParameters _params) :
+	CCycFilterBase(_params)
 {
 	setFilterType("CyC_LIDAR_FILTER_TYPE");
 	m_OutputDataType = CyC_VOXELS;
@@ -61,10 +63,20 @@ CLidarFilter::CLidarFilter(const ConfigFilterParameters params) :
 		m_InterfaceType = Lidar_SIM_INTERFACE;
 	}
 
+	// Check if a realsense robot is already registered
+    if (_params.pSingletonRegistry != nullptr)
+    {
+#ifdef Build_Robot_Livox
+        if (_params.pSingletonRegistry->get<CLivoxApi>() == nullptr)
+            _params.pSingletonRegistry->registerInstance<CLivoxApi>();
+        m_pLivox = _params.pSingletonRegistry->get<CLivoxApi>();
+#endif
+	}
+
 	// Load the sensor model
 	if (!m_CustomParameters.at("CalibrationFile").empty())
 	{
-		this->m_pSensorModel = new CLidarSensorModel(fs::path(params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
+		this->m_pSensorModel = std::make_unique<CLidarSensorModel>(fs::path(_params.sGlobalBasePath) / m_CustomParameters.at("CalibrationFile"));
 	}
 }
 
@@ -85,6 +97,15 @@ bool CLidarFilter::enable()
 		{
 
 		}
+		else if (m_InterfaceType == Lidar_Livox_INTERFACE)
+        {
+#ifdef Build_Robot_Livox
+			m_bIsEnabled = m_pLivox->start(static_cast<CLidarSensorModel*>(this->m_pSensorModel.get())->config_file());
+#else
+			log_error("enable(): Robot_Livox is not built.");
+			return false;
+#endif
+        }
 		else if (m_InterfaceType == Lidar_Hessai_INTERFACE)
         {
 #ifdef GENIUS_BOARD
@@ -160,7 +181,7 @@ bool CLidarFilter::disable()
 bool CLidarFilter::process()
 {
 	bool bReturn(false);
-	const CLidarSensorModel* lidar_sensor_model = static_cast<CLidarSensorModel*>(this->m_pSensorModel);
+	const CLidarSensorModel* lidar_sensor_model = static_cast<CLidarSensorModel*>(getSensorModel());
 
 	CPose pose;
 	if (getLidarPose(pose))
@@ -241,6 +262,14 @@ bool CLidarFilter::process()
 		}
 
 		bReturn = !m_LidarVoxels.empty();
+	}
+	else if (m_InterfaceType == Lidar_Livox_INTERFACE)
+	{
+#ifdef Build_Robot_Livox
+		CyC_TIME_UNIT ts;
+		m_pLivox->get_voxels(ts, m_LidarVoxels);
+		bReturn = !m_LidarVoxels.empty();
+#endif
 	}
 
 	if (bReturn)
