@@ -94,47 +94,48 @@ set_target_properties(${FILTER_NAME} PROPERTIES
 )
 
 
-# Test units
-add_executable(tu_RgbdCamera src/tu_RgbdCamera.cpp)
+if (${Build_UnitTests})
+    add_executable(tu_RgbdCamera src/tu_RgbdCamera.cpp)
 
-target_include_directories(tu_RgbdCamera
-    PUBLIC
-        ${CMAKE_SOURCE_DIR}/src/cyc_robots/RealSense/src/
-        ${Qt5Widgets_INCLUDE_DIRS}
-        ${CyC_THIRD_PARTY}/glut-2.0.0.29/include
-        ${CyC_THIRD_PARTY}/qt-5.12.2/win-msvc141-x64/include
-        ${CMAKE_BINARY_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz
-        ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src
-        ${CMAKE_SOURCE_DIR}/src/cyc_toolkit/src
-        ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/include
-        ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/src/extern/QGLViewer)
+    target_include_directories(tu_RgbdCamera
+        PUBLIC
+            ${CMAKE_SOURCE_DIR}/src/cyc_robots/RealSense/src/
+            ${Qt5Widgets_INCLUDE_DIRS}
+            ${CyC_THIRD_PARTY}/glut-2.0.0.29/include
+            ${CyC_THIRD_PARTY}/qt-5.12.2/win-msvc141-x64/include
+            ${CMAKE_BINARY_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz
+            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src
+            ${CMAKE_SOURCE_DIR}/src/cyc_toolkit/src
+            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/include
+            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/src/extern/QGLViewer)
 
-target_link_directories(tu_RgbdCamera
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    target_link_directories(tu_RgbdCamera
+        PUBLIC 
+            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 
-target_link_libraries(tu_RgbdCamera
-    PUBLIC
-        #${FILTER_NAME}
-        #Filter_Visualization_Octoviz
-        CycToolkit
-        ${CyC_OPENCV_WORLD}
-        octomap
-        octomath
-        #glut64
-        Robot_RealSense)
+    target_link_libraries(tu_RgbdCamera
+        PUBLIC
+            #${FILTER_NAME}
+            #Filter_Visualization_Octoviz
+            CycToolkit
+            ${CyC_OPENCV_WORLD}
+            octomap
+            octomath
+            #glut64
+            Robot_RealSense)
 
-if (WIN32)
-    target_link_libraries(tu_RgbdCamera PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_RgbdCamera PUBLIC config++ pthread fmt)
-endif()
+    if (WIN32)
+        target_link_libraries(tu_RgbdCamera PUBLIC libconfig++)
+    else ()
+        target_link_libraries(tu_RgbdCamera PUBLIC config++ pthread fmt)
+    endif()
 
-add_executable(tu_RgbdCamera_DepthEncoding src/tu_RgbdCamera_DepthEncoding.cpp)
-target_link_directories(tu_RgbdCamera_DepthEncoding PUBLIC ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
-target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC CycToolkit ${CyC_OPENCV_WORLD})
-if (WIN32)
-    target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC config++ pthread fmt)
+    add_executable(tu_RgbdCamera_DepthEncoding src/tu_RgbdCamera_DepthEncoding.cpp)
+    target_link_directories(tu_RgbdCamera_DepthEncoding PUBLIC ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+    target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC CycToolkit ${CyC_OPENCV_WORLD})
+    if (WIN32)
+        target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC libconfig++)
+    else ()
+        target_link_libraries(tu_RgbdCamera_DepthEncoding PUBLIC config++ pthread fmt)
+    endif()
 endif()

@@ -49,6 +49,13 @@ else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()
 
+if (Build_Robot_UnitreeA1)
+    add_definitions(-DENABLE_UNITREEA1)
+    target_link_libraries(${FILTER_NAME}
+        PRIVATE
+            Robot_UnitreeA1)
+endif (Build_Robot_UnitreeA1)
+
 # Build the filter into the filters folder
 set_target_properties(${FILTER_NAME} PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${CyC_FILTERS_PATH}"
@@ -73,40 +80,34 @@ set_target_properties(${FILTER_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${CyC_FILTERS_PATH}"
 )
 
-
 # Test units
-add_executable(tu_Imu
-    src/tu_Imu.cpp
-    src/api/MPU9250/CImuMPU9250_API.h
-    src/api/MPU9250/CImuMPU9250_API.cpp
-    src/api/MPU9250/rs232.h 
-    src/api/MPU9250/rs232.c)
+if (${Build_UnitTests})
+    add_executable(tu_Imu
+        src/tu_Imu.cpp
+        src/api/MPU9250/CImuMPU9250_API.h
+        src/api/MPU9250/CImuMPU9250_API.cpp
+        src/api/MPU9250/rs232.h 
+        src/api/MPU9250/rs232.c)
 
-target_include_directories(tu_Imu
-    PUBLIC
-        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
-        
-target_link_directories(tu_Imu
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
-        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
+    target_include_directories(tu_Imu
+        PUBLIC
+            ${CyC_THIRD_PARTY}/enet-1.3.14/include)
+            
+    target_link_directories(tu_Imu
+        PUBLIC 
+            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
+            ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
 
-target_link_libraries(tu_Imu
-    PUBLIC
-        ${FILTER_NAME}
-        CycToolkit
-        ${CyC_OPENCV_WORLD}
-        Robot_RealSense)
+    target_link_libraries(tu_Imu
+        PUBLIC
+            ${FILTER_NAME}
+            CycToolkit
+            ${CyC_OPENCV_WORLD}
+            Robot_RealSense)
 
-if (WIN32)
-    target_link_libraries(tu_Imu PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_Imu PUBLIC config++ fmt)
+    if (WIN32)
+        target_link_libraries(tu_Imu PUBLIC libconfig++)
+    else ()
+        target_link_libraries(tu_Imu PUBLIC config++ fmt)
+    endif()
 endif()
-
-if (Build_Robot_UnitreeA1)
-    add_definitions(-DENABLE_UNITREEA1)
-    target_link_libraries(${FILTER_NAME}
-        PRIVATE
-            Robot_UnitreeA1)
-endif (Build_Robot_UnitreeA1)

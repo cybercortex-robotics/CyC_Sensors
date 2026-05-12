@@ -49,27 +49,29 @@ set_target_properties(${FILTER_NAME} PROPERTIES
 )
 
 # Test units
-add_executable(tu_Barometer
-    src/tu_Barometer.cpp
-    src/api/betaflight/CBarometerBetaFlight.h
-    src/api/betaflight/CBarometerBetaFlight.cpp)
-        
-target_link_directories(tu_Barometer
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+if (${Build_UnitTests})
+    add_executable(tu_Barometer
+        src/tu_Barometer.cpp
+        src/api/betaflight/CBarometerBetaFlight.h
+        src/api/betaflight/CBarometerBetaFlight.cpp)
+            
+    target_link_directories(tu_Barometer
+        PUBLIC 
+            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 
-target_link_libraries(tu_Barometer
-    PUBLIC
-        CycToolkit
-        ${FILTER_NAME})
+    target_link_libraries(tu_Barometer
+        PUBLIC
+            CycToolkit
+            ${FILTER_NAME})
 
-if (WIN32)
-    target_link_libraries(tu_Barometer PUBLIC libconfig++)
-else ()
-    target_link_libraries(tu_Barometer PUBLIC config++ fmt)
+    if (WIN32)
+        target_link_libraries(tu_Barometer PUBLIC libconfig++)
+    else ()
+        target_link_libraries(tu_Barometer PUBLIC config++ fmt)
+    endif()
+
+    if (Build_Robot_BetaFlight)
+        add_definitions(-DBuild_Robot_BetaFlight)
+        target_link_libraries(${FILTER_NAME} PRIVATE Robot_BetaFlight)
+    endif (Build_Robot_BetaFlight)
 endif()
-
-if (Build_Robot_BetaFlight)
-    add_definitions(-DBuild_Robot_BetaFlight)
-    target_link_libraries(${FILTER_NAME} PRIVATE Robot_BetaFlight)
-endif (Build_Robot_BetaFlight)
