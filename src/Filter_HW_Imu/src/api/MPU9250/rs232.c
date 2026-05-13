@@ -31,6 +31,10 @@
 /* For more info and how to use this library, visit: http://www.teuniz.net/RS-232/ */
 
 
+#ifdef _MSC_VER
+#pragma warning(disable: 4996)
+#endif
+
 #include "rs232.h"
 
 

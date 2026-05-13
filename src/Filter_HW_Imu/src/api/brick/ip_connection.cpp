@@ -578,7 +578,7 @@ static bool uint64_multiply(uint64_t a, uint64_t b, uint64_t *c) {
 }
 
 static bool base58_decode(const char *str, uint64_t *ret_value) {
-	int i = strlen(str) - 1;
+	int i = (int)strlen(str) - 1;
 	int k;
 	uint64_t next;
 	uint64_t value = 0;
@@ -2087,7 +2087,7 @@ static int ipcon_connect_unlocked(IPConnectionPrivate *ipcon_p, bool is_auto_rec
 		return E_NO_STREAM_SOCKET;
 	}
 
-	if (socket_connect(tmp, resolved->ai_addr, resolved->ai_addrlen) < 0) {
+	if (socket_connect(tmp, resolved->ai_addr, (int)resolved->ai_addrlen) < 0) {
 		// destroy callback thread
 		if (!is_auto_reconnect) {
 			ipcon_exit_callback_thread(ipcon_p->callback);
