@@ -100,7 +100,7 @@ bool CLidarFilter::enable()
 		else if (m_InterfaceType == Lidar_Livox_INTERFACE)
         {
 #ifdef Build_Robot_Livox
-            m_bIsEnabled = m_pLivox->start(static_cast<CLidarSensorModel*>(this->m_pSensorModel)->config_file());
+			m_bIsEnabled = m_pLivox->start(static_cast<CLidarSensorModel*>(this->m_pSensorModel.get())->config_file());
 #else
 			log_error("enable(): Robot_Livox is not built.");
 			return false;
