@@ -30,6 +30,10 @@ if (NOT ANDROID)
     set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib)
 endif (NOT ANDROID)
 
+if (WIN32)
+    add_compile_definitions(_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
+endif()
+
 # Add CyberCortex inference engine
 add_subdirectory(CyC_inference)
 

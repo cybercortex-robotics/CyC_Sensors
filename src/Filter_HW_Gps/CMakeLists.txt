@@ -12,10 +12,10 @@ if (WIN32)
 endif (WIN32)
 
 add_library(${FILTER_NAME} SHARED
-	src/rs232.h 
-	src/rs232.c
 	src/CGpsFilter.h
 	src/CGpsFilter.cpp
+	src/api/rs232/rs232.h 
+	src/api/rs232/rs232.c
 #	src/api/gps_bricklet_api/bricklet_gps_v2.h
 #	src/api/gps_bricklet_api/bricklet_gps_v2.c
 #	src/api/gps_bricklet_api/gps.h
@@ -54,6 +54,11 @@ if (WIN32)
 else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()
+
+if (Build_Robot_BetaFlight)
+    target_link_libraries(${FILTER_NAME} PUBLIC Robot_BetaFlight)
+    target_compile_definitions(${FILTER_NAME} PUBLIC -DBuild_Robot_BetaFlight)
+endif ()
 
 # Build the filter into the filters folder
 set_target_properties(${FILTER_NAME} PROPERTIES

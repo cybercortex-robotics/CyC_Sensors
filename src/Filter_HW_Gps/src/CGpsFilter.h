@@ -10,7 +10,11 @@
 #include <random>
 #include "CCycFilterBase.h"
 #include "env/CGeolocation.h"
+#include "os/CSingletonRegistry.h"
 //#include "interfaces/gps_bricklet_api/gps.h"
+#ifdef Build_Robot_BetaFlight
+#include "CBetaFlightApi.h"
+#endif
 
 class UbloxGPS;
 
@@ -19,10 +23,11 @@ class CGpsFilter : public CCycFilterBase
 public:
 	enum GpsInterfaceType
 	{
-		Gps_SIM_INTERFACE = 0,
-		Gps_REAL_INTERFACE = 1,
-		Gps_BRICK_INTERFACE = 2,
-		Gps_UBLOX_INTERFACE = 3,
+		Gps_API_SIM = 0,
+		Gps_API_RS232 = 1,
+		Gps_API_BRICK = 2,
+		Gps_API_UBLOX = 3,
+		Gps_API_BETAFLIGHT = 4,
 	};
 	static int StringToEnumType(const std::string& str_ctrl_name);
 
@@ -42,7 +47,7 @@ private:
 	static std::vector<std::string>	splitLine(const std::string& line);
 
 private:
-	CyC_INT m_InterfaceType = Gps_SIM_INTERFACE;
+	CyC_INT m_InterfaceType = Gps_API_SIM;
 	CyC_INT m_portNr;
 
 	CycGps m_InitialGPS;
@@ -56,5 +61,9 @@ private:
 
 	//CGpsBricklet				m_gpsBricklet;
 	std::unique_ptr<UbloxGPS>	m_ublox_gps;
+
+#ifdef Build_Robot_BetaFlight
+	std::shared_ptr<CBetaFlightApi>	m_pBetaFlight;
+#endif
 };
 #endif

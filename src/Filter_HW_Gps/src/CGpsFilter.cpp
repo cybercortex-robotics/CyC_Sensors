@@ -2,7 +2,7 @@
 // Author: Sorin Mihai Grigorescu
 
 #include "CGpsFilter.h"
-#include "rs232.h"
+#include "api/rs232/rs232.h"
 #include <os/CCsvReader.h>
 #include "api/ublox_gps/UbloxGPS.h"
 
@@ -42,10 +42,10 @@ CGpsFilter::CGpsFilter(const ConfigFilterParameters& params) :
 	else
 	{
 		spdlog::warn("Filter [{}-{}]: CGpsFilter: No gps interface type defined. Switching to simulation.", getFilterKey().nCoreID, getFilterKey().nFilterID);
-		m_InterfaceType = Gps_SIM_INTERFACE;
+		m_InterfaceType = Gps_API_SIM;
 	}
 
-	if (m_InterfaceType == Gps_REAL_INTERFACE || m_InterfaceType == Gps_UBLOX_INTERFACE)
+	if (m_InterfaceType == Gps_API_RS232 || m_InterfaceType == Gps_API_UBLOX)
 	{
 		if (!m_CustomParameters["PortNr"].empty())
 		{
@@ -55,6 +55,18 @@ CGpsFilter::CGpsFilter(const ConfigFilterParameters& params) :
 		{
 			spdlog::error("Filter [{}-{}]: CGpsFilter: Port number undefined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
 		}
+	}
+
+	// Register the BetaFlight robot API (shared with e.g. the barometer filter)
+	if (m_InterfaceType == Gps_API_BETAFLIGHT && params.pSingletonRegistry != nullptr)
+	{
+#ifdef Build_Robot_BetaFlight
+		if (params.pSingletonRegistry->get<CBetaFlightApi>() == nullptr)
+			params.pSingletonRegistry->registerInstance<CBetaFlightApi>();
+		m_pBetaFlight = params.pSingletonRegistry->get<CBetaFlightApi>();
+#else
+		spdlog::error("Filter [{}-{}]: CGpsFilter: betaflight interface selected but Robot_BetaFlight is not built.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+#endif
 	}
 
 	// Simulation params
@@ -71,22 +83,19 @@ bool CGpsFilter::enable()
 {
 	if (!isNetworkFilter() && !isReplayFilter())
 	{
-		if (m_InterfaceType == Gps_REAL_INTERFACE)
+		if (m_InterfaceType == Gps_API_RS232)
 		{
-			if (!isNetworkFilter())
-			{
-				const char mode[] = { '8','N','1', 0 };
-				const bool gps_connected = !RS232_OpenComport(m_portNr, 9600, mode, 0);
+			const char mode[] = { '8','N','1', 0 };
+			const bool gps_connected = !RS232_OpenComport(m_portNr, 9600, mode, 0);
 
-				if (!gps_connected)
-				{
-					spdlog::error("Filter [{}-{}]: CGps::Can't open port {}", getFilterKey().nCoreID, getFilterKey().nFilterID, m_portNr);
-					m_bIsEnabled = false;
-					return false;
-				}
+			if (!gps_connected)
+			{
+				spdlog::error("Filter [{}-{}]: CGps::Can't open port {}", getFilterKey().nCoreID, getFilterKey().nFilterID, m_portNr);
+				m_bIsEnabled = false;
+				return false;
 			}
 		}
-		else if (m_InterfaceType == Gps_SIM_INTERFACE)
+		else if (m_InterfaceType == Gps_API_SIM)
 		{
 			for (const CycInputSource& src : this->getInputSources())
 			{
@@ -107,7 +116,7 @@ bool CGpsFilter::enable()
 				return false;
 			}
 		}
-		else if (m_InterfaceType == Gps_BRICK_INTERFACE)
+		else if (m_InterfaceType == Gps_API_BRICK)
 		{
 			/*if (!m_gpsBricklet.setup(1000)) 
 			{
@@ -118,13 +127,44 @@ bool CGpsFilter::enable()
 			std::this_thread::sleep_for(std::chrono::seconds(1));
 			m_gpsBricklet.start();*/
 		}
-		else if (m_InterfaceType == Gps_UBLOX_INTERFACE)
+		else if (m_InterfaceType == Gps_API_UBLOX)
 		{
 			m_ublox_gps = std::make_unique<UbloxGPS>();
 			if (!m_ublox_gps->begin(m_portNr))
 			{
 				return false;
 			}
+		}
+		else if (m_InterfaceType == Gps_API_BETAFLIGHT)
+		{
+#ifdef Build_Robot_BetaFlight
+			if (m_pBetaFlight == nullptr)
+			{
+				spdlog::error("Filter [{}-{}]: CGpsFilter: BetaFlight API not available.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+				m_bIsEnabled = false;
+				return false;
+			}
+
+			const std::string port = m_CustomParameters["port"];
+			if (port.empty())
+			{
+				spdlog::error("Filter [{}-{}]: CGpsFilter: No BetaFlight port defined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+				m_bIsEnabled = false;
+				return false;
+			}
+
+			// init() is idempotent, so it is safe even if another filter (e.g. barometer) already connected
+			if (!m_pBetaFlight->init(port.c_str()))
+			{
+				spdlog::error("Filter [{}-{}]: CGpsFilter: Can't open BetaFlight port {}", getFilterKey().nCoreID, getFilterKey().nFilterID, port);
+				m_bIsEnabled = false;
+				return false;
+			}
+#else
+			spdlog::error("Filter [{}-{}]: CGpsFilter: betaflight interface selected but Robot_BetaFlight is not built.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+			m_bIsEnabled = false;
+			return false;
+#endif
 		}
 	}
 
@@ -140,7 +180,7 @@ bool CGpsFilter::disable()
 	if (isRunning())
 		stop();
 
-	if (!isNetworkFilter() && m_InterfaceType == Gps_REAL_INTERFACE)
+	if (!isNetworkFilter() && m_InterfaceType == Gps_API_RS232)
 		RS232_CloseComport(m_portNr);
 
 	m_bIsEnabled = false;
@@ -153,7 +193,7 @@ bool CGpsFilter::process()
 	bool bReturn(false);
 	CycGps gps;
 	
-	if (m_InterfaceType == Gps_SIM_INTERFACE)
+	if (m_InterfaceType == Gps_API_SIM)
 	{
 		// Simulate GPS
 		const auto tsState = m_pStateSimFilter->getTimestampStop();
@@ -184,7 +224,7 @@ bool CGpsFilter::process()
 			}
 		}
 	}
-	else if (m_InterfaceType == Gps_REAL_INTERFACE)
+	else if (m_InterfaceType == Gps_API_RS232)
 	{
 		std::this_thread::sleep_for(std::chrono::microseconds(10));
 		std::string line = readSerialLine();
@@ -210,7 +250,7 @@ bool CGpsFilter::process()
 		//	}
 		//}
 	}
-	else if (m_InterfaceType == Gps_BRICK_INTERFACE)
+	else if (m_InterfaceType == Gps_API_BRICK)
 	{
 		/*const auto ts = std::chrono::duration_cast<std::chrono::milliseconds>(
 			std::chrono::high_resolution_clock::now().time_since_epoch()).count();
@@ -230,7 +270,7 @@ bool CGpsFilter::process()
 			bReturn = true;
 		}*/
 	}
-	else if (m_InterfaceType == Gps_UBLOX_INTERFACE)
+	else if (m_InterfaceType == Gps_API_UBLOX)
 	{
 		auto data = m_ublox_gps->getData();
 		if (data)
@@ -242,7 +282,21 @@ bool CGpsFilter::process()
 			bReturn = true;
 		}
 	}
-	
+	else if (m_InterfaceType == Gps_API_BETAFLIGHT)
+	{
+#ifdef Build_Robot_BetaFlight
+		const CBetaFlightApi::GpsData data = m_pBetaFlight->get_latest_gps();
+		if (data.updated && data.fixType > 0)
+		{
+			gps.lat = data.lat;
+			gps.lng = data.lon;
+			gps.alt = data.alt;
+
+			bReturn = true;
+		}
+#endif
+	}
+
 	if (bReturn)
 	{
 		if (!m_IsGPSInitialized)
@@ -331,13 +385,15 @@ std::vector<std::string> CGpsFilter::splitLine(const std::string& line)
 int CGpsFilter::StringToEnumType(const std::string& str_ctrl_name)
 {
 	if (str_ctrl_name.compare("sim") == 0)
-		return Gps_SIM_INTERFACE;
-	else if (str_ctrl_name.compare("real") == 0)
-		return Gps_REAL_INTERFACE;
+		return Gps_API_SIM;
+	else if (str_ctrl_name.compare("rs232") == 0)
+		return Gps_API_RS232;
 	else if (str_ctrl_name.compare("brick") == 0)
-		return Gps_BRICK_INTERFACE;
+		return Gps_API_BRICK;
 	else if (str_ctrl_name == "ublox")
-		return Gps_UBLOX_INTERFACE;
+		return Gps_API_UBLOX;
+	else if (str_ctrl_name == "betaflight")
+		return Gps_API_BETAFLIGHT;
 
-	return Gps_SIM_INTERFACE;
+	return Gps_API_SIM;
 }
