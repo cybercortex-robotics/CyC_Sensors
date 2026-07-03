@@ -6,6 +6,7 @@
 
 #include "CyC_TYPES.h"
 #include "CCycFilterBase.h"
+#include "os/CSingletonRegistry.h"
 #ifdef Build_Robot_BetaFlight
 #include "CBetaFlightApi.h"
 #endif
@@ -15,8 +16,8 @@ class CBarometerFilter : public CCycFilterBase
 public:
     enum BarometerApiType
     {
-        BAROMETER_SIM_API = 0,
-        BAROMETER_BETAFLIGHT_API = 1,
+        Barometer_API_SIM = 0,
+        Barometer_API_BETAFLIGHT = 1,
     };
 
 public:
@@ -33,6 +34,8 @@ private:
     static int  StringToEnumType(const std::string& _str_type);
 
 private:
+    CyC_INT m_ApiType = Barometer_API_SIM;
+
 #ifdef Build_Robot_BetaFlight
     std::shared_ptr<CBetaFlightApi> m_pBetaFlight;
 #endif

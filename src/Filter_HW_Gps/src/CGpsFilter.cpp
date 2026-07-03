@@ -83,7 +83,17 @@ bool CGpsFilter::enable()
 {
 	if (!isNetworkFilter() && !isReplayFilter())
 	{
-		if (m_InterfaceType == Gps_API_RS232)
+		if (m_InterfaceType == Gps_API_SIM)
+		{
+			for (const CycInputSource& src : this->getInputSources())
+			{
+				if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
+					m_pStateSimFilter = src.pCycFilter;
+				else if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_SIMULATION_FILTER_TYPE"))
+					m_pStateSimFilter = src.pCycFilter;
+			}
+		}
+		else if (m_InterfaceType == Gps_API_RS232)
 		{
 			const char mode[] = { '8','N','1', 0 };
 			const bool gps_connected = !RS232_OpenComport(m_portNr, 9600, mode, 0);
@@ -92,27 +102,6 @@ bool CGpsFilter::enable()
 			{
 				spdlog::error("Filter [{}-{}]: CGps::Can't open port {}", getFilterKey().nCoreID, getFilterKey().nFilterID, m_portNr);
 				m_bIsEnabled = false;
-				return false;
-			}
-		}
-		else if (m_InterfaceType == Gps_API_SIM)
-		{
-			for (const CycInputSource& src : this->getInputSources())
-			{
-				if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
-					m_pStateSimFilter = src.pCycFilter;
-				else if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_SIMULATION_FILTER_TYPE"))
-					m_pStateSimFilter = src.pCycFilter;
-				else
-				{
-					spdlog::error("Filter [{}-{}]: CGpsFilter: Expected CyC_VEHICLE_SIMULATION_FILTER_TYPE or CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE as input filter. CRotaryEncoderFilter disabled.", getFilterKey().nCoreID, getFilterKey().nFilterID);
-					return false;
-				}
-			}
-
-			if (m_pStateSimFilter == nullptr)
-			{
-				spdlog::error("Filter [{}-{}]: CGpsFilter::enable(): No input state measurement sources for simulation. Disabling CGpsFilter.", getFilterKey().nCoreID, getFilterKey().nFilterID);
 				return false;
 			}
 		}
@@ -196,31 +185,40 @@ bool CGpsFilter::process()
 	if (m_InterfaceType == Gps_API_SIM)
 	{
 		// Simulate GPS
-		const auto tsState = m_pStateSimFilter->getTimestampStop();
-		
-		if (tsState > m_lastTsState)
+		if (m_pStateSimFilter == nullptr)
 		{
-			CycState state;
-			if (m_pStateSimFilter->getData(state))
+			gps.lat = 45.f;
+			gps.lng = 25.f;
+			gps.alt = 0.f;
+			bReturn = true;
+		}
+		else
+		{
+			const auto tsState = m_pStateSimFilter->getTimestampStop();
+			
+			if (tsState > m_lastTsState)
 			{
-				// instance of class std::normal_distribution with specific mean and stddev
-				std::normal_distribution<float> p_lat(0.f, 1.5f);
-				std::normal_distribution<float> p_lon(0.f, 1.5f);
+				CycState state;
+				if (m_pStateSimFilter->getData(state))
+				{
+					// instance of class std::normal_distribution with specific mean and stddev
+					std::normal_distribution<float> p_lat(0.f, 1.5f);
+					std::normal_distribution<float> p_lon(0.f, 1.5f);
 
-				// The offset is added because the UTM coordinates
-				// can't be negative.
-				const float x_offset = 10000.F;
-				const float y_offset = 10000.F;
+					// The offset is added because the UTM coordinates
+					// can't be negative.
+					const float x_offset = 10000.F;
+					const float y_offset = 10000.F;
 
-				state.x_hat[0] += p_lat(*m_RandomGen);
-				state.x_hat[1] += p_lon(*m_RandomGen);
+					state.x_hat[0] += p_lat(*m_RandomGen);
+					state.x_hat[1] += p_lon(*m_RandomGen);
 
-				Eigen::Vector2f sim_gps = CGeolocation::utm2gps(state.x_hat[0] + x_offset, state.x_hat[1] + y_offset, 0.F);
-				gps.lat = sim_gps.x();
-				gps.lng = sim_gps.y();
-				gps.alt = 0.f;
-
-				bReturn = true;
+					Eigen::Vector2f sim_gps = CGeolocation::utm2gps(state.x_hat[0] + x_offset, state.x_hat[1] + y_offset, 0.F);
+					gps.lat = sim_gps.x();
+					gps.lng = sim_gps.y();
+					gps.alt = 0.f;
+					bReturn = true;
+				}
 			}
 		}
 	}

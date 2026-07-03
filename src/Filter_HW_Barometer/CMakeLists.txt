@@ -5,10 +5,8 @@ set(FILTER_NAME Filter_HW_Barometer)
 
 add_library(${FILTER_NAME} SHARED
     src/CBarometerFilter.h
-    src/CBarometerFilter.cpp
-    src/api/betaflight/CBarometerBetaFlight.h
-    src/api/betaflight/CBarometerBetaFlight.cpp)
-        
+    src/CBarometerFilter.cpp)
+
 target_link_directories(${FILTER_NAME}
     PUBLIC
         ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
@@ -23,6 +21,11 @@ if (WIN32)
 else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()
+
+if (Build_Robot_BetaFlight)
+    target_link_libraries(${FILTER_NAME} PUBLIC Robot_BetaFlight)
+    target_compile_definitions(${FILTER_NAME} PUBLIC -DBuild_Robot_BetaFlight)
+endif ()
 
 # Build the filter into the filters folder
 set_target_properties(${FILTER_NAME} PROPERTIES
@@ -51,12 +54,10 @@ set_target_properties(${FILTER_NAME} PROPERTIES
 # Test units
 if (${Build_UnitTests})
     add_executable(tu_Barometer
-        src/tu_Barometer.cpp
-        src/api/betaflight/CBarometerBetaFlight.h
-        src/api/betaflight/CBarometerBetaFlight.cpp)
-            
+        src/tu_Barometer.cpp)
+
     target_link_directories(tu_Barometer
-        PUBLIC 
+        PUBLIC
             ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 
     target_link_libraries(tu_Barometer
@@ -69,9 +70,4 @@ if (${Build_UnitTests})
     else ()
         target_link_libraries(tu_Barometer PUBLIC config++ fmt)
     endif()
-
-    if (Build_Robot_BetaFlight)
-        add_definitions(-DBuild_Robot_BetaFlight)
-        target_link_libraries(${FILTER_NAME} PRIVATE Robot_BetaFlight)
-    endif (Build_Robot_BetaFlight)
 endif()

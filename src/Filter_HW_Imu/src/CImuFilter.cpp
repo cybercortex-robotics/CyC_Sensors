@@ -82,7 +82,7 @@ CImuFilter::~CImuFilter()
 
 bool CImuFilter::enable()
 {
-    if (!isNetworkFilter())
+    if (!isNetworkFilter() && !isReplayFilter())
 	{
         //// Check if the calibration file exists
         //fs::path path = fs::path(CConfigParameters::instance().getGlobalBasePath()) / fs::path(m_CustomParameters.at("calibration"));
@@ -100,103 +100,101 @@ bool CImuFilter::enable()
         // Get the pose data filter
         m_pPoseDataFilter = CCycFilterUtils::getStateFilter(this->getInputSources());
 
-        if (!isReplayFilter())
+        if (m_ApiType == CImuUtils::Imu_API_SIM)
         {
-            //for (const CycInputSource& src : this->getInputSources())
-            //    if (src.pCycFilter->getFilterType().compare("CyC_VEHICLE_SIMULATION_FILTER_TYPE") == 0 || src.pCycFilter->getFilterType().compare("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
-            //            m_pVehStateFilter = src.pCycFilter;
-
-            if (m_ApiType == CImuUtils::Imu_API_SIM)
+            for (const CycInputSource& src : this->getInputSources())
+			{
+				if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_SIMULATION_FILTER_TYPE") ||
+                    src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
+					m_pVehStateFilter = src.pCycFilter;
+			}
+            if (m_pVehStateFilter == nullptr)
             {
-                if (m_pVehStateFilter == nullptr)
-                {
-                    spdlog::error("Filter [{}-{}]: {}: Expected CyC_VEHICLE_SIMULATION_FILTER_TYPE or CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE as input filter. CImuFilter disabled.",
-                        getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                    return false;
-                }
+                spdlog::warn("Filter [{}-{}]: {}: Expected CyC_VEHICLE_SIMULATION_FILTER_TYPE or CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE as input filter. CImuFilter will provide dummy data.",
+                    getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
             }
-            else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
+        {
+            CyC_INT port_nr = -1;
+            if (m_CustomParameters.find("PortNr") != m_CustomParameters.end())
             {
-                CyC_INT port_nr = -1;
-                if (m_CustomParameters.find("PortNr") != m_CustomParameters.end())
-                {
-                    port_nr = std::stoi(m_CustomParameters["PortNr"]);
-                }
-                else
-                {
-                    spdlog::error("Filter [{}-{}]: {}: Undefined port number in configuration file.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                    return false;
-                }
-
-                if (!m_ImuMPU9250_API.start(port_nr))
-                {
-                    spdlog::error("Filter [{}-{}]: {}: Can't open MPU9250 port number {}", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), port_nr);
-                    return false;
-                }
-
+                port_nr = std::stoi(m_CustomParameters["PortNr"]);
             }
-            else if (m_ApiType == CImuUtils::Imu_API_BRICK)
+            else
             {
-                if (!m_ImuBrick_API.setup(100))
-                {
-                    spdlog::error("Filter[{}-{}]: {}: Can't setup brick imu.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                    return false;
-                }
-
-                std::this_thread::sleep_for(std::chrono::seconds(1));
-                m_ImuBrick_API.start();
-            }
-            else if (m_ApiType == CImuUtils::Imu_API_ANDROID)
-            {
-#ifdef __ANDROID_API__
-                /*
-                // create a sensor manager
-                ASensorManager *sensorManager = ASensorManager_getInstance();
-
-                // get list of all sensors in the device
-                ASensorList sensorList;
-                int numSensors = ASensorManager_getSensorList(sensorManager, &sensorList);
-
-                for( int count = 0 ; count < numSensors ; count++ )
-                {
-                    spdlog::info("************Sensors Available********************\n");
-                    spdlog::info(ASensor_getName(sensorList[count]));
-                    spdlog::info(ASensor_getVendor(sensorList[count]));
-                    spdlog::info(ASensor_getStringType(sensorList[count]));
-                }*/
-
-                m_ndkSensor = new NDKSensor();
-#endif //__ANDROID_API__
-            }
-            else if (m_ApiType == CImuUtils::Imu_API_UNITREEA1)
-            {
-#ifdef ENABLE_UNITREEA1
-                auto rpy = CUnitreeA1::instance().getImuEuler();
-                spdlog::info("Filter [{}-{}]: {}: rpy {} {} {}", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), rpy[0], rpy[1], rpy[2]);
-#else
-                spdlog::info("Filter [{}-{}]: {}: ", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                m_bIsEnabled = false;
+                spdlog::error("Filter [{}-{}]: {}: Undefined port number in configuration file.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
                 return false;
-#endif
             }
-            else if (m_ApiType == CImuUtils::Imu_API_UNITY)
-            {
-                if (m_CustomParameters.find("ip") == m_CustomParameters.end() || m_CustomParameters.find("port") == m_CustomParameters.end())
-                {
-                    spdlog::error("Filter [{}-{}]: {}: ip and/or port parameters not found in configuration file", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                    return false;
-                }
-                m_bIsEnabled = m_ImuUnity_API.enable(m_CustomParameters["ip"], m_CustomParameters["port"]);
-            }
-            else if (m_ApiType == CImuUtils::Imu_API_REALSENSE)
-            {
-                m_bIsEnabled = m_RealSense->start();
 
-                if (!m_bIsEnabled)
-                {
-                    spdlog::error("Filter [{}-{}]: {}: RealSense2 API could not be started.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-                    return false;
-                }
+            if (!m_ImuMPU9250_API.start(port_nr))
+            {
+                spdlog::error("Filter [{}-{}]: {}: Can't open MPU9250 port number {}", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), port_nr);
+                return false;
+            }
+
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_BRICK)
+        {
+            if (!m_ImuBrick_API.setup(100))
+            {
+                spdlog::error("Filter[{}-{}]: {}: Can't setup brick imu.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+                return false;
+            }
+
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            m_ImuBrick_API.start();
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_ANDROID)
+        {
+#ifdef __ANDROID_API__
+            /*
+            // create a sensor manager
+            ASensorManager *sensorManager = ASensorManager_getInstance();
+
+            // get list of all sensors in the device
+            ASensorList sensorList;
+            int numSensors = ASensorManager_getSensorList(sensorManager, &sensorList);
+
+            for( int count = 0 ; count < numSensors ; count++ )
+            {
+                spdlog::info("************Sensors Available********************\n");
+                spdlog::info(ASensor_getName(sensorList[count]));
+                spdlog::info(ASensor_getVendor(sensorList[count]));
+                spdlog::info(ASensor_getStringType(sensorList[count]));
+            }*/
+
+            m_ndkSensor = new NDKSensor();
+#endif //__ANDROID_API__
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_UNITREEA1)
+        {
+#ifdef ENABLE_UNITREEA1
+            auto rpy = CUnitreeA1::instance().getImuEuler();
+            spdlog::info("Filter [{}-{}]: {}: rpy {} {} {}", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), rpy[0], rpy[1], rpy[2]);
+#else
+            spdlog::info("Filter [{}-{}]: {}: ", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+            m_bIsEnabled = false;
+            return false;
+#endif
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_UNITY)
+        {
+            if (m_CustomParameters.find("ip") == m_CustomParameters.end() || m_CustomParameters.find("port") == m_CustomParameters.end())
+            {
+                spdlog::error("Filter [{}-{}]: {}: ip and/or port parameters not found in configuration file", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+                return false;
+            }
+            m_bIsEnabled = m_ImuUnity_API.enable(m_CustomParameters["ip"], m_CustomParameters["port"]);
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_REALSENSE)
+        {
+            m_bIsEnabled = m_RealSense->start();
+
+            if (!m_bIsEnabled)
+            {
+                spdlog::error("Filter [{}-{}]: {}: RealSense2 API could not be started.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+                return false;
             }
         }
 	}
@@ -230,7 +228,16 @@ bool CImuFilter::process()
 
     if (m_ApiType == CImuUtils::Imu_API_SIM)
     {
-        
+        if (m_pVehStateFilter == nullptr)
+        {
+            m_ImuCache.clear();
+            m_ImuCache.emplace_back(CycImu());
+            bReturn = true;
+        }
+        else
+        {
+            // TODO: sim imu based on input state filter
+        }
     }
     else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
     {
