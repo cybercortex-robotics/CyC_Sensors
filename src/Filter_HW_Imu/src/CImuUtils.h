@@ -11,13 +11,14 @@ class CImuUtils
 public:
     enum ImuApiType
     {
-        Imu_API_SIM       = 0,
-        Imu_API_MPU9250   = 1,
-        Imu_API_BRICK     = 2,
-        Imu_API_ANDROID   = 3,
-        Imu_API_UNITREEA1 = 4,
-        Imu_API_UNITY     = 5,
-        Imu_API_REALSENSE = 6
+        Imu_API_SIM        = 0,
+        Imu_API_MPU9250    = 1,
+        Imu_API_BRICK      = 2,
+        Imu_API_ANDROID    = 3,
+        Imu_API_UNITREEA1  = 4,
+        Imu_API_UNITY      = 5,
+        Imu_API_REALSENSE  = 6,
+        Imu_API_BETAFLIGHT = 7
     };
     
 public:

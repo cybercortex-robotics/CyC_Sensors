@@ -66,6 +66,18 @@ CImuFilter::CImuFilter(const ConfigFilterParameters& _params) :
         m_ApiType = CImuUtils::Imu_API_SIM;
     }
 
+    // Register the BetaFlight robot API (shared with e.g. the gps and barometer filters)
+    if (m_ApiType == CImuUtils::Imu_API_BETAFLIGHT && _params.pSingletonRegistry != nullptr)
+    {
+#ifdef Build_Robot_BetaFlight
+        if (_params.pSingletonRegistry->get<CBetaFlightApi>() == nullptr)
+            _params.pSingletonRegistry->registerInstance<CBetaFlightApi>();
+        m_pBetaFlight = _params.pSingletonRegistry->get<CBetaFlightApi>();
+#else
+        spdlog::error("Filter [{}-{}]: {}: betaflight interface selected but Robot_BetaFlight is not built.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+#endif
+    }
+
     // Initial zero state
     m_VehicleState.x_hat = Eigen::VectorXf(NO_VEHICLE_MODEL_STATES + 1);
     m_VehicleState.x_hat << 0.f, 0.f, 0.f, 0.f, 0.f;
@@ -117,9 +129,9 @@ bool CImuFilter::enable()
         else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
         {
             CyC_INT port_nr = -1;
-            if (m_CustomParameters.find("PortNr") != m_CustomParameters.end())
+            if (m_CustomParameters.find("port") != m_CustomParameters.end())
             {
-                port_nr = std::stoi(m_CustomParameters["PortNr"]);
+                port_nr = std::stoi(m_CustomParameters["port"]);
             }
             else
             {
@@ -196,6 +208,37 @@ bool CImuFilter::enable()
                 spdlog::error("Filter [{}-{}]: {}: RealSense2 API could not be started.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
                 return false;
             }
+        }
+        else if (m_ApiType == CImuUtils::Imu_API_BETAFLIGHT)
+        {
+#ifdef Build_Robot_BetaFlight
+            if (m_pBetaFlight == nullptr)
+            {
+                spdlog::error("Filter [{}-{}]: {}: BetaFlight API not available.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+                m_bIsEnabled = false;
+                return false;
+            }
+
+            const std::string port = m_CustomParameters["port"];
+            if (port.empty())
+            {
+                spdlog::error("Filter [{}-{}]: {}: No BetaFlight port defined.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+                m_bIsEnabled = false;
+                return false;
+            }
+
+            // init() is idempotent, so it is safe even if another filter (e.g. gps) already connected
+            if (!m_pBetaFlight->init(port.c_str()))
+            {
+                spdlog::error("Filter [{}-{}]: {}: Can't open BetaFlight port {}", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), port);
+                m_bIsEnabled = false;
+                return false;
+            }
+#else
+            spdlog::error("Filter [{}-{}]: {}: betaflight interface selected but Robot_BetaFlight is not built.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+            m_bIsEnabled = false;
+            return false;
+#endif
         }
 	}
 
@@ -357,6 +400,13 @@ bool CImuFilter::process()
         m_RealSense->get_imu_cache(m_ImuCache);
         bReturn = true;
     }
+    else if (m_ApiType == CImuUtils::Imu_API_BETAFLIGHT)
+    {
+#ifdef Build_Robot_BetaFlight
+        m_pBetaFlight->get_imu_cache(m_ImuCache);
+        bReturn = !m_ImuCache.empty();
+#endif
+    }
     else
     {
         spdlog::error("Filter [{}-{}]: {}::process(): Interface type undefined. Disabling filter.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
@@ -491,5 +541,7 @@ CImuUtils::ImuApiType CImuFilter::StringToEnumType(const std::string& str_type)
         return CImuUtils::Imu_API_UNITY;
     else if (str_type.compare("realsense") == 0)
         return CImuUtils::Imu_API_REALSENSE;
+    else if (str_type.compare("betaflight") == 0)
+        return CImuUtils::Imu_API_BETAFLIGHT;
     return CImuUtils::Imu_API_SIM;
 }

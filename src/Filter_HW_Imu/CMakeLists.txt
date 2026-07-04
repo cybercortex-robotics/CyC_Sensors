@@ -49,6 +49,11 @@ else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
 endif()
 
+if (Build_Robot_BetaFlight)
+    target_link_libraries(${FILTER_NAME} PUBLIC Robot_BetaFlight)
+    target_compile_definitions(${FILTER_NAME} PUBLIC -DBuild_Robot_BetaFlight)
+endif ()
+
 if (Build_Robot_UnitreeA1)
     add_definitions(-DENABLE_UNITREEA1)
     target_link_libraries(${FILTER_NAME}

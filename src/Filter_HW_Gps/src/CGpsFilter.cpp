@@ -187,9 +187,9 @@ bool CGpsFilter::process()
 		// Simulate GPS
 		if (m_pStateSimFilter == nullptr)
 		{
-			gps.lat = 45.f;
-			gps.lng = 25.f;
-			gps.alt = 0.f;
+			gps.latitude = 45.f;
+			gps.longitude = 25.f;
+			gps.altitude = 0.f;
 			bReturn = true;
 		}
 		else
@@ -214,9 +214,9 @@ bool CGpsFilter::process()
 					state.x_hat[1] += p_lon(*m_RandomGen);
 
 					Eigen::Vector2f sim_gps = CGeolocation::utm2gps(state.x_hat[0] + x_offset, state.x_hat[1] + y_offset, 0.F);
-					gps.lat = sim_gps.x();
-					gps.lng = sim_gps.y();
-					gps.alt = 0.f;
+					gps.latitude = sim_gps.x();
+					gps.longitude = sim_gps.y();
+					gps.altitude = 0.f;
 					bReturn = true;
 				}
 			}
@@ -233,9 +233,9 @@ bool CGpsFilter::process()
 
 			if (isdigit(vec[2][0]) && isdigit(vec[4][0]) && isdigit(vec[9][0])) // lat, lng and altitude sit at positions 2,4 and 9 in $GNGGA sentence
 			{
-				gps.lat = CGeolocation::nmea2Deg(stof(vec[2]));
-				gps.lng = CGeolocation::nmea2Deg(stof(vec[4]));
-				gps.alt = stof(vec[9]);
+				gps.latitude = CGeolocation::nmea2Deg(stof(vec[2]));
+				gps.longitude = CGeolocation::nmea2Deg(stof(vec[4]));
+				gps.altitude = stof(vec[9]);
 
 				bReturn = true;
 			}
@@ -273,9 +273,9 @@ bool CGpsFilter::process()
 		auto data = m_ublox_gps->getData();
 		if (data)
 		{
-			gps.lat = static_cast<float>(data->lat);
-			gps.lng = static_cast<float>(data->lng);
-			gps.alt = static_cast<float>(data->alt);
+			gps.latitude = static_cast<float>(data->lat);
+			gps.longitude = static_cast<float>(data->lng);
+			gps.altitude = static_cast<float>(data->alt);
 
 			bReturn = true;
 		}
@@ -283,13 +283,10 @@ bool CGpsFilter::process()
 	else if (m_InterfaceType == Gps_API_BETAFLIGHT)
 	{
 #ifdef Build_Robot_BetaFlight
-		const CBetaFlightApi::GpsData data = m_pBetaFlight->get_latest_gps();
-		if (data.updated && data.fixType > 0)
+		const CycGps data = m_pBetaFlight->get_latest_gps();
+		if (data.timestamp >= 0 && data.fix_type > 0)
 		{
-			gps.lat = data.lat;
-			gps.lng = data.lon;
-			gps.alt = data.alt;
-
+			gps = data;
 			bReturn = true;
 		}
 #endif
@@ -303,9 +300,9 @@ bool CGpsFilter::process()
 			m_InitialGPS = gps;
 		}
 
-		gps.baseLat = m_InitialGPS.lat;
-		gps.baseLng = m_InitialGPS.lng;
-		gps.baseAlt = m_InitialGPS.alt;
+		// gps.baseLat = m_InitialGPS.lat;
+		// gps.baseLng = m_InitialGPS.lng;
+		// gps.baseAlt = m_InitialGPS.alt;
 
 		//spdlog::info("Latitude, longitude: {}, {}", gps.lat, gps.lng);
 		//spdlog::info("Altitude: {}", gps.alt);
@@ -338,9 +335,9 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
     
-	gps.lat = row.get<float>(LAT);
-	gps.lng = row.get<float>(LNG);
-	gps.alt = row.get<float>(ALT);
+	gps.latitude = row.get<float>(LAT);
+	gps.longitude = row.get<float>(LNG);
+	gps.altitude = row.get<float>(ALT);
 
 	if (!m_IsGPSInitialized)
 	{
@@ -348,9 +345,9 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 		m_InitialGPS = gps;
 	}
 
-	gps.baseLat = m_InitialGPS.lat;
-	gps.baseLng = m_InitialGPS.lng;
-	gps.baseAlt = m_InitialGPS.alt;
+	// gps.baseLat = m_InitialGPS.lat;
+	// gps.baseLng = m_InitialGPS.lng;
+	// gps.baseAlt = m_InitialGPS.alt;
 
 	updateData(gps, std::unordered_map<CycDatablockKey, CyC_TIME_UNIT>(), tTimestampStart, tTimestampStop, tSamplingTime);
 

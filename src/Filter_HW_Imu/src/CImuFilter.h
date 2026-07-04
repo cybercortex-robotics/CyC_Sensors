@@ -38,6 +38,10 @@
 #include "math/CGeometry.h"
 #include "CRealSense2Api.h"
 
+#ifdef Build_Robot_BetaFlight
+#include "CBetaFlightApi.h"
+#endif
+
 #ifdef __ANDROID_API__
 #include <CNativeSensor_API.h>
 #endif
@@ -87,6 +91,10 @@ private:
     // APIs
     CImuBrick_API   m_ImuBrick_API;
     CImuUnity_API   m_ImuUnity_API;
+
+#ifdef Build_Robot_BetaFlight
+    std::shared_ptr<CBetaFlightApi> m_pBetaFlight;
+#endif
 
 #ifdef __ANDROID_API__
     NDKSensor* m_ndkSensor;
