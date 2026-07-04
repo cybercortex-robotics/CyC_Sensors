@@ -3,6 +3,11 @@
 
 set(FILTER_NAME Filter_HW_RgbdCamera)
 
+if (MSVC)
+    # Silence spdlog-1.4.2 / bundled fmt using deprecated stdext::checked_array_iterator (STL4043)
+    add_compile_definitions(_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
+endif()
+
 add_library(${FILTER_NAME} SHARED
     src/CRgbdCameraFilter.h
     src/CRgbdCameraFilter.cpp
