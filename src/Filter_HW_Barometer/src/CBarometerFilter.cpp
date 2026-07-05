@@ -159,7 +159,7 @@ void CBarometerFilter::loadFromDatastream(const std::string& _datastream_entry, 
     enum { TS_STOP, SAMPLING_TIME, DATA_START };
     if (row.size() < DATA_START)
     {
-        spdlog::error("Filter [{}-{}]: Wrong number of columns. {} provided, but expected at least {}", getFilterKey().nCoreID, getFilterKey().nFilterID, row.size(), DATA_START);
+        spdlog::error("Filter [{}-{}]: Wrong number of columns. {} provided, but expected at least {}", getFilterKey().nCoreID, getFilterKey().nFilterID, static_cast<int>(row.size()), DATA_START);
         m_bIsProcessing = false;
         return;
     }
