@@ -30,7 +30,6 @@
 #include "CImuUtils.h"
 #include "CCycFilterUtils.h"
 #include "sensors/CImuSensorModel.h"
-#include "control/CStateSpaceModelVehicle.h"
 #include "api/MPU9250/CImuMPU9250_API.h"
 #include "api/brick/CImuBrick_API.h"
 #include "api/unity/CImuUnity_API.h"
@@ -69,15 +68,15 @@ private:
     CycImus                 m_ImuCache;
     
     // Imu simulation
-    CImuSim         m_ImuSim;
-    CCycFilterBase* m_pVehStateFilter = nullptr;
-    CycState        m_VehicleState;
-    CyC_TIME_UNIT   m_lastTsState = 0;
-    CycState        m_PrevState;    // Used for simulation
-    Eigen::Vector2f m_PrevLinVel_W = Eigen::Vector2f(0.f, 0.f);
-    Eigen::Vector2f m_PrevLocation = Eigen::Vector2f(0.f, 0.f);
-    Eigen::Vector2f m_PrevPrevLocation = Eigen::Vector2f(0.f, 0.f);
-    float           m_PrevDt = 0.f;
+    // CImuSim         m_ImuSim;
+    // CCycFilterBase* m_pVehStateFilter = nullptr;
+    // CycState        m_VehicleState;
+    // CyC_TIME_UNIT   m_lastTsState = 0;
+    // CycState        m_PrevState;    // Used for simulation
+    // Eigen::Vector2f m_PrevLinVel_W = Eigen::Vector2f(0.f, 0.f);
+    // Eigen::Vector2f m_PrevLocation = Eigen::Vector2f(0.f, 0.f);
+    // Eigen::Vector2f m_PrevPrevLocation = Eigen::Vector2f(0.f, 0.f);
+    // float           m_PrevDt = 0.f;
     
     // APIs
     CImuMPU9250_API m_ImuMPU9250_API;

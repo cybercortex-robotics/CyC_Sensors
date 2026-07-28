@@ -79,11 +79,10 @@ CImuFilter::CImuFilter(const ConfigFilterParameters& _params) :
     }
 
     // Initial zero state
-    m_VehicleState.x_hat = Eigen::VectorXf(NO_VEHICLE_MODEL_STATES + 1);
-    m_VehicleState.x_hat << 0.f, 0.f, 0.f, 0.f, 0.f;
-
-    m_PrevState.x_hat = Eigen::VectorXf(NO_VEHICLE_MODEL_STATES + 1);
-    m_PrevState.x_hat << 0.f, 0.f, 0.f, 0.f, 0.f;
+    // m_VehicleState.x_hat = Eigen::VectorXf(NO_VEHICLE_MODEL_STATES + 1);
+    // m_VehicleState.x_hat << 0.f, 0.f, 0.f, 0.f, 0.f;
+    // m_PrevState.x_hat = Eigen::VectorXf(NO_VEHICLE_MODEL_STATES + 1);
+    // m_PrevState.x_hat << 0.f, 0.f, 0.f, 0.f, 0.f;
 }
 
 CImuFilter::~CImuFilter()
@@ -114,17 +113,17 @@ bool CImuFilter::enable()
 
         if (m_ApiType == CImuUtils::Imu_API_SIM)
         {
-            for (const CycInputSource& src : this->getInputSources())
-			{
-				if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_SIMULATION_FILTER_TYPE") ||
-                    src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
-					m_pVehStateFilter = src.pCycFilter;
-			}
-            if (m_pVehStateFilter == nullptr)
-            {
-                spdlog::warn("Filter [{}-{}]: {}: Expected CyC_VEHICLE_SIMULATION_FILTER_TYPE or CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE as input filter. CImuFilter will provide dummy data.",
-                    getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
-            }
+            // for (const CycInputSource& src : this->getInputSources())
+			// {
+			// 	if (src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_SIMULATION_FILTER_TYPE") ||
+            //         src.pCycFilter->getFilterType() == CStringUtils::CyC_HashFunc("CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE"))
+			// 		m_pVehStateFilter = src.pCycFilter;
+			// }
+            // if (m_pVehStateFilter == nullptr)
+            // {
+            //     spdlog::warn("Filter [{}-{}]: {}: Expected CyC_VEHICLE_SIMULATION_FILTER_TYPE or CyC_VEHICLE_STATE_ESTIMATION_FILTER_TYPE as input filter. CImuFilter will provide dummy data.",
+            //         getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+            // }
         }
         else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
         {
@@ -271,16 +270,16 @@ bool CImuFilter::process()
 
     if (m_ApiType == CImuUtils::Imu_API_SIM)
     {
-        if (m_pVehStateFilter == nullptr)
-        {
-            m_ImuCache.clear();
-            m_ImuCache.emplace_back(CycImu());
-            bReturn = true;
-        }
-        else
-        {
-            // TODO: sim imu based on input state filter
-        }
+        // if (m_pVehStateFilter == nullptr)
+        // {
+        //     m_ImuCache.clear();
+        //     m_ImuCache.emplace_back(CycImu());
+        //     bReturn = true;
+        // }
+        // else
+        // {
+        //     // TODO: sim imu based on input state filter
+        // }
     }
     else if (m_ApiType == CImuUtils::Imu_API_MPU9250)
     {
@@ -301,9 +300,9 @@ bool CImuFilter::process()
         const auto ts = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::high_resolution_clock::now().time_since_epoch()).count();
 
-        if ((ts - m_lastTsState) > 10)
+        //if ((ts - m_lastTsState) > 10)
         {
-            m_lastTsState = ts;
+            //m_lastTsState = ts;
 
             m_ImuBrick_API.lock();
             const auto ego_data = m_ImuBrick_API.getData();
