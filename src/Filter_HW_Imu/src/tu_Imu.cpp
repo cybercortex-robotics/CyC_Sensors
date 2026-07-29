@@ -11,7 +11,6 @@
 #include "os/CFileUtils.h"
 #include "os/CDataBlockReader.h"
 #include "sensors/CImuSensorModel.h"
-#include "control/CStateSpaceModelVehicle.h"
 #include "CImuFilter.h"
 #include "api/MPU9250/CImuMPU9250_API.h"
 #include "CRealSense2Api.h"
@@ -302,7 +301,7 @@ void database_estimation(const std::string& _ccr_db_folder, const CyC_INT& _imu_
 
     CycImus imu_cache;
     CycState state;
-    state.x_hat = Eigen::VectorXf::Zero(NO_VEHICLE_MODEL_STATES);
+    state.x_hat = Eigen::VectorXf::Zero(4);
 
     std::vector<CyC_INT> filter_ids;
     std::vector<CDataBlockReader::DatablockData> row_data;

@@ -108,11 +108,10 @@ if (${Build_UnitTests})
             ${Qt5Widgets_INCLUDE_DIRS}
             ${CyC_THIRD_PARTY}/glut-2.0.0.29/include
             ${CyC_THIRD_PARTY}/qt-5.12.2/win-msvc141-x64/include
-            ${CMAKE_BINARY_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz
-            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src
-            ${CMAKE_SOURCE_DIR}/src/cyc_toolkit/src
-            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/include
-            ${CMAKE_SOURCE_DIR}/src/cyc_filters/Filters_Visualization/Filter_Visualization_Octoviz/src/octoviz/src/extern/QGLViewer)
+            ${CMAKE_BINARY_DIR}/CyC_Visualization/src/Filter_Visualization_Octoviz
+            ${CMAKE_SOURCE_DIR}/CyC_Visualization/src/Filter_Visualization_Octoviz/src
+            ${CMAKE_SOURCE_DIR}/CyC_Visualization/src/Filter_Visualization_Octoviz/src/octoviz/include
+            ${CMAKE_SOURCE_DIR}/CyC_Visualization/src/Filter_Visualization_Octoviz/src/octoviz/src/extern/QGLViewer)
 
     target_link_directories(tu_RgbdCamera
         PUBLIC 
