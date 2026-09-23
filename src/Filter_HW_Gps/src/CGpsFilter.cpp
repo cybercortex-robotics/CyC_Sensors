@@ -273,9 +273,9 @@ bool CGpsFilter::process()
 		auto data = m_ublox_gps->getData();
 		if (data)
 		{
-			gps.latitude = static_cast<float>(data->lat);
-			gps.longitude = static_cast<float>(data->lng);
-			gps.altitude = static_cast<float>(data->alt);
+			gps.latitude = data->lat;
+			gps.longitude = data->lng;
+			gps.altitude = data->alt;
 
 			bReturn = true;
 		}
@@ -335,9 +335,9 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
     
-	gps.latitude = row.get<float>(LAT);
-	gps.longitude = row.get<float>(LNG);
-	gps.altitude = row.get<float>(ALT);
+	gps.latitude = row.get<double>(LAT);
+	gps.longitude = row.get<double>(LNG);
+	gps.altitude = row.get<double>(ALT);
 
 	if (!m_IsGPSInitialized)
 	{
