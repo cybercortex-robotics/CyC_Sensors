@@ -324,7 +324,7 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 	row.parse_line(datastream_entry, ',');
 
 	//timestamp_start,timestamp_stop,sampling_time,lat,lng,alt
-	enum { TS_STOP, SAMPLING_TIME, LAT, LNG, ALT, NUM_SATELITES, NUM };
+	enum { TS_STOP, SAMPLING_TIME, LAT, LNG, ALT, NUM_SATELITES, FIX_TYPE, NUM };
 	if (row.size() < NUM)
 	{
 		spdlog::error("Filter [{}-{}]: Wrong number of columns. {} provided, but expected {}", getFilterKey().nCoreID, getFilterKey().nFilterID, row.size(), NUM + 1);
@@ -341,6 +341,7 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 	gps.longitude = row.get<double>(LNG);
 	gps.altitude = row.get<double>(ALT);
 	gps.num_satelites = row.get<int>(NUM_SATELITES);
+	gps.fix_type = row.get<int>(FIX_TYPE);
 
 	if (!m_IsGPSInitialized)
 	{
