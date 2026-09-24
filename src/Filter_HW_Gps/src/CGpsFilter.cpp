@@ -276,6 +276,8 @@ bool CGpsFilter::process()
 			gps.latitude = data->lat;
 			gps.longitude = data->lng;
 			gps.altitude = data->alt;
+			gps.num_satelites = data->num_sat;
+			gps.fix_type = static_cast<int>(data->fix_type);
 
 			bReturn = true;
 		}
@@ -322,7 +324,7 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 	row.parse_line(datastream_entry, ',');
 
 	//timestamp_start,timestamp_stop,sampling_time,lat,lng,alt
-	enum { TS_STOP, SAMPLING_TIME, LAT, LNG, ALT, NUM };
+	enum { TS_STOP, SAMPLING_TIME, LAT, LNG, ALT, NUM_SATELITES, NUM };
 	if (row.size() < NUM)
 	{
 		spdlog::error("Filter [{}-{}]: Wrong number of columns. {} provided, but expected {}", getFilterKey().nCoreID, getFilterKey().nFilterID, row.size(), NUM + 1);
@@ -338,16 +340,13 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 	gps.latitude = row.get<double>(LAT);
 	gps.longitude = row.get<double>(LNG);
 	gps.altitude = row.get<double>(ALT);
+	gps.num_satelites = row.get<int>(NUM_SATELITES);
 
 	if (!m_IsGPSInitialized)
 	{
 		m_IsGPSInitialized = true;
 		m_InitialGPS = gps;
 	}
-
-	// gps.baseLat = m_InitialGPS.lat;
-	// gps.baseLng = m_InitialGPS.lng;
-	// gps.baseAlt = m_InitialGPS.alt;
 
 	updateData(gps, std::unordered_map<CycDatablockKey, CyC_TIME_UNIT>(), tTimestampStart, tTimestampStop, tSamplingTime);
 
