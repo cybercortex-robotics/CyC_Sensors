@@ -273,6 +273,7 @@ bool CGpsFilter::process()
 		auto data = m_ublox_gps->getData();
 		if (data)
 		{
+			gps.timestamp = data->date;
 			gps.latitude = data->lat;
 			gps.longitude = data->lng;
 			gps.altitude = data->alt;
@@ -324,7 +325,7 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
 	row.parse_line(datastream_entry, ',');
 
 	//timestamp_start,timestamp_stop,sampling_time,lat,lng,alt
-	enum { TS_STOP, SAMPLING_TIME, LAT, LNG, ALT, NUM_SATELITES, FIX_TYPE, NUM };
+	enum { TS_STOP, SAMPLING_TIME, TS_GPS, LAT, LNG, ALT, NUM_SATELITES, FIX_TYPE, NUM };
 	if (row.size() < NUM)
 	{
 		spdlog::error("Filter [{}-{}]: Wrong number of columns. {} provided, but expected {}", getFilterKey().nCoreID, getFilterKey().nFilterID, row.size(), NUM + 1);
@@ -337,6 +338,7 @@ void CGpsFilter::loadFromDatastream(const std::string& datastream_entry, const s
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
     
+	gps.timestamp = row.get<CyC_TIME_UNIT>(TS_GPS);
 	gps.latitude = row.get<double>(LAT);
 	gps.longitude = row.get<double>(LNG);
 	gps.altitude = row.get<double>(ALT);
