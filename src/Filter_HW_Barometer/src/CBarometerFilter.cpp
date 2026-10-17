@@ -24,7 +24,7 @@ CBarometerFilter::CBarometerFilter(CycDatablockKey _key) :
     setFilterType("CyC_BAROMETER_FILTER_TYPE");
 
     // Assign the output data type
-    m_OutputDataType = CyC_VECTOR_FLOAT;
+    m_OutputDataType = CyC_VECTOR_INT;
 }
 
 CBarometerFilter::CBarometerFilter(ConfigFilterParameters _params) :
@@ -33,7 +33,7 @@ CBarometerFilter::CBarometerFilter(ConfigFilterParameters _params) :
     setFilterType("CyC_BAROMETER_FILTER_TYPE");
 
     // Assign the output data type
-    m_OutputDataType = CyC_VECTOR_FLOAT;
+    m_OutputDataType = CyC_VECTOR_INT;
 
     if (!m_CustomParameters["interface"].empty())
     {
@@ -120,12 +120,12 @@ bool CBarometerFilter::disable()
 bool CBarometerFilter::process()
 {
     bool bReturn = false;
-    std::vector<float> baro;
+    std::vector<CyC_INT> baro;
 
     if (m_ApiType == Barometer_API_SIM)
     {
-        // [0] = altitude [m], [1] = vertical speed (vario) [m/s]
-        baro = { 10.f, 0.5f };
+        // [0] = barometric altitude [cm]
+        baro = { 1000 };
         bReturn = true;
     }
     else if (m_ApiType == Barometer_API_BETAFLIGHT)
@@ -134,8 +134,8 @@ bool CBarometerFilter::process()
         const CBetaFlightApi::AltitudeData data = m_pBetaFlight->get_latest_altitude();
         if (data.updated)
         {
-            // [0] = altitude [m], [1] = vertical speed (vario) [m/s]
-            baro = { data.altitude_m, data.vario_ms };
+            // [0] = raw barometric altitude [cm], above INAV's boot-time ground pressure
+            baro = { data.baro_altitude_cm };
             bReturn = true;
         }
 #endif
@@ -168,9 +168,9 @@ void CBarometerFilter::loadFromDatastream(const std::string& _datastream_entry, 
     const auto tSamplingTime   = row.get<CyC_TIME_UNIT>(SAMPLING_TIME);
     const auto tTimestampStart = tTimestampStop - tSamplingTime;
 
-    std::vector<float> baro;
+    std::vector<CyC_INT> baro;
     for (size_t i = DATA_START; i < row.size(); ++i)
-        baro.push_back(row.get<float>(i));
+        baro.push_back(row.get<CyC_INT>(i));
 
     updateData(baro, std::unordered_map<CycDatablockKey, CyC_TIME_UNIT>(), tTimestampStart, tTimestampStop, tSamplingTime);
 
