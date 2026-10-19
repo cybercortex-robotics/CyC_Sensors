@@ -133,7 +133,9 @@ bool CNavStateFilter::process()
         {
             CycStateNavigation nav;
             nav.timestamp  = CTimer::now();
-            nav.Body_W     = CPose(0.f, 0.f, alt.altitude_m, att.roll, att.pitch, att.yaw);
+            // INAV's yaw is its heading, clockwise seen from above. Body_W is FLU (ZYX), whose yaw turns
+            // counter-clockwise, so the heading enters negated. INAV's roll and pitch already follow FLU.
+            nav.Body_W     = CPose(0.f, 0.f, alt.altitude_m, att.roll, att.pitch, -att.yaw);
             nav.Velocity_W = Eigen::Vector3f(0.f, 0.f, alt.vario_ms);
 
             updateData(nav);
