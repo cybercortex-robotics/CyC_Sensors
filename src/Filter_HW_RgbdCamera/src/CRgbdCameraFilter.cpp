@@ -255,18 +255,20 @@ void CRgbdCameraFilter::loadFromDatastream(const std::string& _datastream_entry,
     const auto depth_img_path = _db_root_path + row.get<std::string>(DEPTH_PATH);
 
     auto rgb_img = cv::imread(rgb_img_path, cv::IMREAD_ANYCOLOR);
-    auto depth_img = cv::imread(depth_img_path, cv::IMREAD_ANYCOLOR);
+    auto depth_img = cv::imread(depth_img_path, cv::IMREAD_ANYCOLOR | cv::IMREAD_ANYDEPTH);
 
     if (rgb_img.cols != sensor_model->width() || rgb_img.rows != sensor_model->height())
         cv::resize(rgb_img, rgb_img, cv::Size(sensor_model->width(), sensor_model->height()));
 
+    // Nearest: interpolating would blend 0 = no-depth pixels into valid ones, and the bytes of the 24-bit encoding separately
     if (depth_img.cols != sensor_model->width() || depth_img.rows != sensor_model->height())
-        cv::resize(depth_img, depth_img, cv::Size(sensor_model->width(), sensor_model->height()));
+        cv::resize(depth_img, depth_img, cv::Size(sensor_model->width(), sensor_model->height()), 0, 0, cv::INTER_NEAREST);
 
     CycImages output;
     if (fs::exists(depth_img_path) && !depth_img.empty())
     {
-        auto depth = CDepthImageProcessing::image2depth(depth_img);
+        // 16-bit PNG: raw depth in mm, passed on as is. 8-bit RGB: older recordings, 24-bit encoded metres
+        auto depth = (depth_img.type() == CV_16UC1) ? depth_img : CDepthImageProcessing::image2depth(depth_img);
         output.emplace_back(rgb_img, depth, ts_image);
     }
     else
