@@ -55,6 +55,31 @@ link_directories(${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 # Build Robots
 add_subdirectory(CyC_Robots/src)
 
+# ENet (optional, used only by the Unity APIs)
+find_path(CyC_ENET_INCLUDE_PATH
+    NAMES enet/enet.h
+    PATHS ${CyC_THIRD_PARTY}/enet-1.3.14/include
+    NO_DEFAULT_PATH)
+find_library(CyC_ENET_LIBRARY
+    NAMES enet
+    PATHS ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib
+    NO_DEFAULT_PATH)
+if (NOT CyC_ENET_INCLUDE_PATH OR NOT CyC_ENET_LIBRARY)
+    message(STATUS "No valid ENet library version found in the 3rdParty folder. Searching for a system level installation.")
+    # Search header and library together, so the 3rdParty header is not mixed with a system library
+    unset(CyC_ENET_INCLUDE_PATH CACHE)
+    unset(CyC_ENET_LIBRARY CACHE)
+    find_path(CyC_ENET_INCLUDE_PATH NAMES enet/enet.h)
+    find_library(CyC_ENET_LIBRARY NAMES enet)
+endif()
+if (CyC_ENET_INCLUDE_PATH AND CyC_ENET_LIBRARY)
+    set(CyC_ENET_FOUND TRUE)
+    message(STATUS "ENet found: ${CyC_ENET_LIBRARY}. Unity APIs enabled.")
+else()
+    set(CyC_ENET_FOUND FALSE)
+    message(STATUS "ENet not found. Unity APIs will be excluded from the build.")
+endif()
+
 # Hardware sensory filters
 add_cyc_filter(Filter_HW_MonoCamera src/Filter_HW_MonoCamera)
 add_cyc_filter(Filter_HW_RgbdCamera src/Filter_HW_RgbdCamera)

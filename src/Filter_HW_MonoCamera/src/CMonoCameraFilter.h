@@ -16,7 +16,7 @@
 #include "vision/CImageDisplayUtils.h"
 #include "vision/CTriangulation.h"
 
-#if !defined(RASPBERRY_PI)
+#ifdef ENABLE_UNITY_API
 #include "api/unity/CMonoCameraUnityInterface.h"
 #endif
 
@@ -71,7 +71,7 @@ private:
     cv::VideoCapture	      m_VideoCapture;
 #endif
 
-#if !defined(RASPBERRY_PI)
+#ifdef ENABLE_UNITY_API
     CMonoCameraUnityInterface m_UnityInterface;
 #endif
 

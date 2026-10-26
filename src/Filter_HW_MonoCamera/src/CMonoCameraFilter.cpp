@@ -103,16 +103,20 @@ bool CMonoCameraFilter::enable()
             }
             m_InterfaceType = StringToEnumType(m_CustomParameters["interface"]);
 
-            if (m_InterfaceType == MONO_CAMERA_UNITY_INTERFACE) 
+            if (m_InterfaceType == MONO_CAMERA_UNITY_INTERFACE)
             {
+#ifdef ENABLE_UNITY_API
                 if (m_CustomParameters.find("ip") == m_CustomParameters.end() || m_CustomParameters.find("port") == m_CustomParameters.end())
                 {
                     spdlog::error("Filter [{}-{}]: CMonoCamera: ip and/or port parameters not found in configuration file", getFilterKey().nCoreID, getFilterKey().nFilterID);
                     return false;
                 }
-#if !defined(RASPBERRY_PI)
                 ret = m_UnityInterface.enable(m_CustomParameters["ip"], m_CustomParameters["port"]);
-#endif
+#else
+                spdlog::error("Filter [{}-{}]: CMonoCamera: Unity API not available in this build (ENet not installed)", getFilterKey().nCoreID, getFilterKey().nFilterID);
+                m_bIsEnabled = false;
+                return false;
+#endif // ENABLE_UNITY_API
             }
             else if (m_InterfaceType == MONO_CAMERA_RASPI_INTERFACE) 
             {
@@ -222,7 +226,7 @@ bool CMonoCameraFilter::process()
     }
     else if (m_InterfaceType == MONO_CAMERA_UNITY_INTERFACE)
     {
-#if !defined(RASPBERRY_PI)
+#ifdef ENABLE_UNITY_API
         while (!m_UnityInterface.process())
         {
             if (!isRunning())
@@ -233,7 +237,7 @@ bool CMonoCameraFilter::process()
             std::this_thread::sleep_for(std::chrono::microseconds(1));
         }
         frame = m_UnityInterface.get_image();
-#endif
+#endif // ENABLE_UNITY_API
     }
     else if (m_InterfaceType == MONO_CAMERA_RASPI_INTERFACE)
     {

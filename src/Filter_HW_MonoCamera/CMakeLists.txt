@@ -17,25 +17,27 @@ else(RASPBERRY_PI)
     add_library(${FILTER_NAME} SHARED
         src/CMonoCameraFilter.h
         src/CMonoCameraFilter.cpp
-        src/api/unity/CMonoCameraUnityInterface.cpp
-        src/api/unity/CMonoCameraUnityInterface.h
         src/api/android/CNativeCameraInterface.cpp
         src/api/android/CNativeCameraInterface.h)
     target_include_directories(${FILTER_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/src/CyC_robots/ARParotDrone/src)
 endif(RASPBERRY_PI)
 
-target_include_directories(${FILTER_NAME}
-    PUBLIC
-        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
-
 target_link_directories(${FILTER_NAME}
     PUBLIC
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
-        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+
+# Unity API (requires ENet)
+if (CyC_ENET_FOUND AND NOT RASPBERRY_PI)
+    target_sources(${FILTER_NAME} PRIVATE
+        src/api/unity/CMonoCameraUnityInterface.cpp
+        src/api/unity/CMonoCameraUnityInterface.h)
+    target_include_directories(${FILTER_NAME} PUBLIC ${CyC_ENET_INCLUDE_PATH})
+    target_link_libraries(${FILTER_NAME} PUBLIC ${CyC_ENET_LIBRARY})
+    target_compile_definitions(${FILTER_NAME} PUBLIC ENABLE_UNITY_API)
+endif ()
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
-        enet
         CycCore
         CycToolkit
         ${CyC_OPENCV_WORLD})

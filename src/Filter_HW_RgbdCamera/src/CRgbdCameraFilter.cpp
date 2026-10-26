@@ -107,6 +107,7 @@ bool CRgbdCameraFilter::enable()
         }
         else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_UNITY_API)
         {
+#ifdef ENABLE_UNITY_API
             if (m_CustomParameters.find("ip") == m_CustomParameters.end() || m_CustomParameters.find("port") == m_CustomParameters.end())
             {
                 spdlog::error("Filter [{}-{}]: {}: ip and/or port parameters not found in configuration file",
@@ -114,6 +115,11 @@ bool CRgbdCameraFilter::enable()
                 return false;
             }
             m_bIsEnabled = m_UnityInterface.enable(m_CustomParameters["ip"], m_CustomParameters["port"]);
+#else
+            spdlog::error("Filter [{}-{}]: {}: Unity API not available in this build (ENet not installed)",
+                getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+            m_bIsEnabled = false;
+#endif // ENABLE_UNITY_API
         }
     }
     else
@@ -194,6 +200,7 @@ bool CRgbdCameraFilter::process()
                 depth.at<float>(y, x) = (float)depth_frame.at<uint16_t>(y, x) / 1000.f;
 #endif // GENIUS_BOARD
     }
+#ifdef ENABLE_UNITY_API
     else if (m_InterfaceType == CRgbdUtils::RGBD_CAMERA_UNITY_API)
     {
         while (!m_UnityInterface.process())
@@ -215,6 +222,7 @@ bool CRgbdCameraFilter::process()
 
         bReturn = true;
     }
+#endif // ENABLE_UNITY_API
 
     if (bReturn)
     {

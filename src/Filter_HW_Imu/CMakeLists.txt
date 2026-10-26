@@ -21,22 +21,24 @@ add_library(${FILTER_NAME} SHARED
     src/api/brick/ip_connection.h
     src/api/brick/ip_connection.cpp
     src/api/android/CNativeSensor_API.cpp
-    src/api/android/CNativeSensor_API.h
-    src/api/unity/CImuUnity_API.cpp
-    src/api/unity/CImuUnity_API.h)
+    src/api/android/CNativeSensor_API.h)
 
-target_include_directories(${FILTER_NAME}
-    PUBLIC
-        ${CyC_THIRD_PARTY}/enet-1.3.14/include)
-        
 target_link_directories(${FILTER_NAME}
     PUBLIC
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
-        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+
+# Unity API (requires ENet)
+if (CyC_ENET_FOUND)
+    target_sources(${FILTER_NAME} PRIVATE
+        src/api/unity/CImuUnity_API.cpp
+        src/api/unity/CImuUnity_API.h)
+    target_include_directories(${FILTER_NAME} PUBLIC ${CyC_ENET_INCLUDE_PATH})
+    target_link_libraries(${FILTER_NAME} PUBLIC ${CyC_ENET_LIBRARY})
+    target_compile_definitions(${FILTER_NAME} PUBLIC ENABLE_UNITY_API)
+endif ()
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
-        enet
         CycCore
         CycToolkit
         qtplot
@@ -94,14 +96,10 @@ if (${Build_UnitTests})
         src/api/MPU9250/rs232.h 
         src/api/MPU9250/rs232.c)
 
-    target_include_directories(tu_Imu
-        PUBLIC
-            ${CyC_THIRD_PARTY}/enet-1.3.14/include)
-            
+    # ENet include path and ENABLE_UNITY_API come from ${FILTER_NAME} (PUBLIC)
     target_link_directories(tu_Imu
-        PUBLIC 
-            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
-            ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
+        PUBLIC
+            ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 
     target_link_libraries(tu_Imu
         PUBLIC

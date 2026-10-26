@@ -32,7 +32,9 @@
 #include "sensors/CImuSensorModel.h"
 #include "api/MPU9250/CImuMPU9250_API.h"
 #include "api/brick/CImuBrick_API.h"
+#ifdef ENABLE_UNITY_API
 #include "api/unity/CImuUnity_API.h"
+#endif
 #include "CImuSim.h"
 #include "math/CGeometry.h"
 #include "CRealSense2Api.h"
@@ -89,7 +91,9 @@ private:
 
     // APIs
     CImuBrick_API   m_ImuBrick_API;
+#ifdef ENABLE_UNITY_API
     CImuUnity_API   m_ImuUnity_API;
+#endif
 
 #ifdef Build_Robot_BetaFlight
     std::shared_ptr<CBetaFlightApi> m_pBetaFlight;

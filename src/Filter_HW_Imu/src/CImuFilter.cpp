@@ -191,12 +191,18 @@ bool CImuFilter::enable()
         }
         else if (m_ApiType == CImuUtils::Imu_API_UNITY)
         {
+#ifdef ENABLE_UNITY_API
             if (m_CustomParameters.find("ip") == m_CustomParameters.end() || m_CustomParameters.find("port") == m_CustomParameters.end())
             {
                 spdlog::error("Filter [{}-{}]: {}: ip and/or port parameters not found in configuration file", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
                 return false;
             }
             m_bIsEnabled = m_ImuUnity_API.enable(m_CustomParameters["ip"], m_CustomParameters["port"]);
+#else
+            spdlog::error("Filter [{}-{}]: {}: Unity API not available in this build (ENet not installed)", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name());
+            m_bIsEnabled = false;
+            return false;
+#endif // ENABLE_UNITY_API
         }
         else if (m_ApiType == CImuUtils::Imu_API_REALSENSE)
         {
@@ -381,19 +387,21 @@ bool CImuFilter::process()
         bReturn = true;
     }
 #endif
+#ifdef ENABLE_UNITY_API
     else if (m_ApiType == CImuUtils::Imu_API_UNITY)
     {
         while (!m_ImuUnity_API.process())
         {
             if (!isRunning())
                 return true;
-                
+
             std::this_thread::sleep_for(std::chrono::microseconds(1));
         }
 
         m_ImuCache.emplace_back(m_ImuUnity_API.get_imu());
         bReturn = true;
     }
+#endif // ENABLE_UNITY_API
     else if (m_ApiType == CImuUtils::Imu_API_REALSENSE)
     {
         m_RealSense->get_imu_cache(m_ImuCache);

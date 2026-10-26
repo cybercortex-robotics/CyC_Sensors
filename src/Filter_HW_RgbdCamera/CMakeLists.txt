@@ -13,22 +13,28 @@ add_library(${FILTER_NAME} SHARED
     src/CRgbdCameraFilter.cpp
     src/CRgbdUtils.h
     src/CRgbdUtils.cpp
-    src/api/unity/CRgbdCameraUnityApi.h
-    src/api/unity/CRgbdCameraUnityApi.cpp
     #src/api/openni/COpenNI2API.h
     #src/api/openni/COpenNI2API.cpp
 )
 
 target_include_directories(${FILTER_NAME}
     PUBLIC
-        ${CyC_THIRD_PARTY}/enet-1.3.14/include
         ${CMAKE_SOURCE_DIR}/CyC_Robots/src/RealSense/src/
         ${CMAKE_SOURCE_DIR}/CyC_Robots/src/RealSense/src/realsense-2.50.0/include)
-       
+
 target_link_directories(${FILTER_NAME}
-    PUBLIC 
-        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES}
-        ${CyC_THIRD_PARTY}/enet-1.3.14/${CyC_LIBS_BINARY_KEY}/lib)
+    PUBLIC
+        ${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
+
+# Unity API (requires ENet)
+if (CyC_ENET_FOUND)
+    target_sources(${FILTER_NAME} PRIVATE
+        src/api/unity/CRgbdCameraUnityApi.h
+        src/api/unity/CRgbdCameraUnityApi.cpp)
+    target_include_directories(${FILTER_NAME} PUBLIC ${CyC_ENET_INCLUDE_PATH})
+    target_link_libraries(${FILTER_NAME} PUBLIC ${CyC_ENET_LIBRARY})
+    target_compile_definitions(${FILTER_NAME} PUBLIC ENABLE_UNITY_API)
+endif ()
 
 # Check for Raspberry Pi platform
 if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
@@ -37,7 +43,6 @@ endif(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
-        enet
         Robot_RealSense
         CycCore
         CycToolkit
