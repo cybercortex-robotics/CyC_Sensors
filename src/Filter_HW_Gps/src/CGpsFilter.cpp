@@ -47,13 +47,13 @@ CGpsFilter::CGpsFilter(const ConfigFilterParameters& params) :
 
 	if (m_InterfaceType == Gps_API_RS232 || m_InterfaceType == Gps_API_UBLOX)
 	{
-		if (!m_CustomParameters["PortNr"].empty())
+		if (!m_CustomParameters["port"].empty())
 		{
-			m_portNr = std::stoi(m_CustomParameters["PortNr"]);
+			m_portNr = std::stoi(m_CustomParameters["port"]);
 		}
 		else
 		{
-			spdlog::error("Filter [{}-{}]: CGpsFilter: Port number undefined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+			spdlog::error("Filter [{}-{}]: CGpsFilter: port number undefined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
 		}
 	}
 
