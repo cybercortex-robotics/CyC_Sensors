@@ -48,7 +48,7 @@ private:
 
 private:
 	CyC_INT m_InterfaceType = Gps_API_SIM;
-	CyC_INT m_portNr;
+	CyC_INT m_portNr = -1;
 
 	CycGps m_InitialGPS;
 	bool m_IsGPSInitialized = false;

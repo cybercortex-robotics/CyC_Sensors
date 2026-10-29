@@ -47,13 +47,21 @@ CGpsFilter::CGpsFilter(const ConfigFilterParameters& params) :
 
 	if (m_InterfaceType == Gps_API_RS232 || m_InterfaceType == Gps_API_UBLOX)
 	{
-		if (!m_CustomParameters["port"].empty())
+		const std::string& port = m_CustomParameters["port"];
+		if (port.empty())
 		{
-			m_portNr = std::stoi(m_CustomParameters["port"]);
+			spdlog::error("Filter [{}-{}]: CGpsFilter: port number undefined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
 		}
 		else
 		{
-			spdlog::error("Filter [{}-{}]: CGpsFilter: port number undefined.", getFilterKey().nCoreID, getFilterKey().nFilterID);
+			try
+			{
+				m_portNr = std::stoi(port);
+			}
+			catch (const std::exception&)
+			{
+				spdlog::error("Filter [{}-{}]: CGpsFilter: port must be a numeric index (Windows: COM<N+1>), got '{}'.", getFilterKey().nCoreID, getFilterKey().nFilterID, port);
+			}
 		}
 	}
 
@@ -121,6 +129,9 @@ bool CGpsFilter::enable()
 			m_ublox_gps = std::make_unique<UbloxGPS>();
 			if (!m_ublox_gps->begin(m_portNr))
 			{
+				spdlog::error("Filter [{}-{}]: CGpsFilter: Can't start u-blox GPS on port index {}", getFilterKey().nCoreID, getFilterKey().nFilterID, m_portNr);
+				m_ublox_gps.reset();
+				m_bIsEnabled = false;
 				return false;
 			}
 		}
@@ -169,7 +180,7 @@ bool CGpsFilter::disable()
 	if (isRunning())
 		stop();
 
-	if (!isNetworkFilter() && m_InterfaceType == Gps_API_RS232)
+	if (!isNetworkFilter() && m_InterfaceType == Gps_API_RS232 && m_portNr >= 0)
 		RS232_CloseComport(m_portNr);
 
 	m_bIsEnabled = false;
@@ -268,7 +279,7 @@ bool CGpsFilter::process()
 			bReturn = true;
 		}*/
 	}
-	else if (m_InterfaceType == Gps_API_UBLOX)
+	else if (m_InterfaceType == Gps_API_UBLOX && m_ublox_gps != nullptr)
 	{
 		auto data = m_ublox_gps->getData();
 		if (data)
