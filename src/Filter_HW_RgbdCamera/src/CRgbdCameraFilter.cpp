@@ -42,6 +42,15 @@ CRgbdCameraFilter::CRgbdCameraFilter(const ConfigFilterParameters& _params) :
         if (_params.pSingletonRegistry->get<CRealSense2Api>() == nullptr)
             _params.pSingletonRegistry->registerInstance<CRealSense2Api>();
         m_RealSense = _params.pSingletonRegistry->get<CRealSense2Api>();
+
+        // Camera sensor, rgb by default. Here, not in enable(): the Imu filter also calls start(), and the first start() wins
+        if (auto const it = m_CustomParameters.find("sensor"); it != m_CustomParameters.end())
+        {
+            if (it->second == "ir")
+                m_RealSense->set_image_stream(CRealSense2Api::ImageStream::Infrared);
+            else if (it->second != "rgb")
+                spdlog::error("Filter [{}-{}]: {}: Unknown sensor '{}'. Using rgb.", getFilterKey().nCoreID, getFilterKey().nFilterID, typeid(*this).name(), it->second);
+        }
     }
 
     // Load the sensor model
