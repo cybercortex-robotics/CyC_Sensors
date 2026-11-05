@@ -37,9 +37,9 @@ if (CyC_ENET_FOUND)
 endif ()
 
 # Check for Raspberry Pi platform
-if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "armv7l")
     set(RASPBERRY_PI TRUE)
-endif(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
+endif(CMAKE_SYSTEM_PROCESSOR MATCHES "armv7l")
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
