@@ -59,6 +59,9 @@ if (MSVC)
         PRIVATE
             #${CMAKE_SOURCE_DIR}/3rdParty/OpenNI2/win-msvc-x64/Lib/OpenNI2.lib
             realsense2)
+elseif (CMAKE_CROSSCOMPILING)
+    # Raspberry Pi 5 cross build: librealsense (built from source, no libfw) comes through Robot_RealSense
+    target_link_libraries(${FILTER_NAME} PRIVATE fmt)
 elseif (RASPBERRY_PI)
     target_link_libraries(${FILTER_NAME}
         PRIVATE
