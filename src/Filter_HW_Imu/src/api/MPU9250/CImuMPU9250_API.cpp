@@ -15,7 +15,13 @@ bool CImuMPU9250_API::start(const CyC_INT& _port_nr)
 
 void CImuMPU9250_API::stop()
 {
+    // Only a port opened by start(): RS232_CloseComport() indexes its port table with m_PortNr (-1 before start()), and
+    // would apply a zeroed termios to, and close, whatever fd the slot holds (stdin in a replay: an unusable terminal)
+    if (!m_bRunning)
+        return;
+
     RS232_CloseComport(m_PortNr);
+    m_bRunning = false;
 }
 
 bool CImuMPU9250_API::isRunning()

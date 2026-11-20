@@ -12,9 +12,10 @@
 class TwoWire
 {
 public:
-  TwoWire() : m_address(0x42), i2c_fd(0) {}
-  TwoWire(uint8_t default_address) : m_address(default_address), i2c_fd(0) {}
-  ~TwoWire() { close(i2c_fd); }
+  // i2c_fd is -1 until init() opens the device: with 0, the global Wire's destructor closes stdin at exit
+  TwoWire() : m_address(0x42), i2c_fd(-1) {}
+  TwoWire(uint8_t default_address) : m_address(default_address), i2c_fd(-1) {}
+  ~TwoWire() { if (i2c_fd >= 0) close(i2c_fd); }
 
   bool init(const char *filename = I2C_DEV)
   {
