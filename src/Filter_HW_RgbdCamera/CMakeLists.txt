@@ -37,9 +37,9 @@ if (CyC_ENET_FOUND)
 endif ()
 
 # Check for Raspberry Pi platform
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "armv7l")
+if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
     set(RASPBERRY_PI TRUE)
-endif(CMAKE_SYSTEM_PROCESSOR MATCHES "armv7l")
+endif(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "armv7l")
 
 target_link_libraries(${FILTER_NAME}
     PUBLIC
@@ -59,9 +59,6 @@ if (MSVC)
         PRIVATE
             #${CMAKE_SOURCE_DIR}/3rdParty/OpenNI2/win-msvc-x64/Lib/OpenNI2.lib
             realsense2)
-elseif (CMAKE_CROSSCOMPILING)
-    # Raspberry Pi 5 cross build: librealsense (built from source, no libfw) comes through Robot_RealSense
-    target_link_libraries(${FILTER_NAME} PRIVATE fmt)
 elseif (RASPBERRY_PI)
     target_link_libraries(${FILTER_NAME}
         PRIVATE
@@ -69,7 +66,6 @@ elseif (RASPBERRY_PI)
             realsense2
             realsense-file
             fmt
-            fw
             usb-1.0)
 else (RASPBERRY_PI)
     target_link_libraries(${FILTER_NAME}
@@ -78,7 +74,6 @@ else (RASPBERRY_PI)
             realsense2
             realsense-file
             fmt
-            fw
             usb-1.0)
 endif(MSVC)
 
