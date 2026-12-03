@@ -53,6 +53,10 @@ if (WIN32)
         PROPERTIES COMPILE_FLAGS "/w")
 else ()
     target_link_libraries(${FILTER_NAME} PUBLIC config++)
+    # The u-blox driver defines generic global classes (Stream, Print, Serial). Without -Bsymbolic the
+    # dynamic linker binds them to same-named symbols already loaded in the process (e.g. poppler's
+    # 'vtable for Stream', pulled in via Qt/OpenCV), so every virtual call lands in __cxa_pure_virtual.
+    target_link_options(${FILTER_NAME} PRIVATE -Wl,-Bsymbolic)
 endif()
 
 if (Build_Robot_BetaFlight)
