@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CyC_FILTERS_PATH "filters")
 
 # Folder with 3rdParty libraries
-set(CyC_THIRD_PARTY "C:/dev/src/CyberCortex.AI/core/3rdParty")
+get_filename_component(CyC_THIRD_PARTY "${CMAKE_SOURCE_DIR}/../core/3rdParty" ABSOLUTE)
 
 # Define the OpenCV version
 set(CyC_OPENCV_VERSION "4.9.0")
@@ -52,9 +52,6 @@ include_directories(CyC_inference/src/cyc_core/src)
 # Include 3rdParty library directories
 link_directories(${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 
-# Build Robots
-add_subdirectory(CyC_Robots/src)
-
 # ENet (optional, used only by the Unity APIs)
 find_path(CyC_ENET_INCLUDE_PATH
     NAMES enet/enet.h
@@ -79,6 +76,10 @@ else()
     set(CyC_ENET_FOUND FALSE)
     message(STATUS "ENet not found. Unity APIs will be excluded from the build.")
 endif()
+
+# Build Robots
+add_subdirectory(src/Robot_RealSense)
+add_subdirectory(src/Robot_Livox)
 
 # Hardware sensory filters
 add_cyc_filter(Filter_HW_MonoCamera src/Filter_HW_MonoCamera)
